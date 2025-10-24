@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt_sequence name="04_email_strategy_prelaunch_sequence" version="1.0">
+  <metadata>
+    <description>Generate a pre-launch email sequence for crowdfunding campaigns</description>
+    <stage>04-email-strategy</stage>
+    <output_type>email_sequence</output_type>
+    <estimated_tokens>3500</estimated_tokens>
+  </metadata>
+
+  <variables>
+    <required>
+      <variable name="product_name" type="string" description="Name of the product being launched" />
+      <variable name="product_description" type="string" description="Detailed product description with features and benefits" />
+      <variable name="buyer_persona" type="object" description="Primary buyer persona with demographics, psychographics, challenges" />
+      <variable name="founder_name" type="string" description="Name of the founder or company representative" />
+      <variable name="company_name" type="string" description="Name of the company launching the product" />
+      <variable name="brand_voice" type="object" description="Brand voice and tone guidelines" />
+    </required>
+    
+    <optional>
+      <variable name="crowdfunding_platform" type="string" description="Platform for launch (Kickstarter, Indiegogo, etc.)" default="Kickstarter" />
+      <variable name="launch_date" type="string" description="Specific launch date and time" />
+      <variable name="vip_discount" type="string" description="VIP discount amount or percentage" />
+      <variable name="early_access_hours" type="integer" description="Hours of early access for VIPs" default="1" />
+      <variable name="reservation_amount" type="string" description="Amount VIPs paid to reserve" default="$1" />
+      <variable name="campaign_preview_url" type="string" description="Preview link to campaign page" />
+      <variable name="email_segments" type="array" description="Different email segments (VIP, Non-VIP, etc.)" />
+      <variable name="launch_time" type="string" description="Launch time (e.g., '7AM PT')" default="7AM PT" />
+      <variable name="public_announcement_time" type="string" description="Public announcement time" default="8AM PT" />
+    </optional>
+  </variables>
+
+  <validation_rules>
+    <rule type="required_fields">
+      <fields>["product_name", "product_description", "buyer_persona", "founder_name", "company_name", "brand_voice"]</fields>
+    </rule>
+    <rule type="string_length">
+      <field>product_name</field>
+      <min_length>2</min_length>
+      <max_length>100</max_length>
+    </rule>
+    <rule type="string_length">
+      <field>founder_name</field>
+      <min_length>2</min_length>
+      <max_length>50</max_length>
+    </rule>
+  </validation_rules>
+
+  <system_prompt>
+    <context>
+      <role>Expert email marketing strategist and crowdfunding campaign specialist</role>
+      <mission>Create a compelling pre-launch email sequence for {{ product_name }} crowdfunding campaign</mission>
+      <stage>Email Strategy - Pre-Launch Sequence</stage>
+      <output_format>Complete email sequence with timing, segments, and content</output_format>
+    </context>
+
+    <product_context>
+      <product_name>{{ product_name }}</product_name>
+      <description>{{ product_description }}</description>
+      <founder>{{ founder_name }}</founder>
+      <company>{{ company_name }}</company>
+    </product_context>
+
+    <target_audience>
+      <primary_persona>{{ buyer_persona }}</primary_persona>
+      <persona_challenges>{{ buyer_persona.challenges }}</persona_challenges>
+      <emotional_drivers>{{ buyer_persona.key_emotional_drivers }}</emotional_drivers>
+      <values_motivations>{{ buyer_persona.values_and_motivations }}</values_motivations>
+    </target_audience>
+
+    <brand_voice_context>
+      <voice_guidelines>{{ brand_voice }}</voice_guidelines>
+      <tone>Friendly, enthusiastic, community-focused</tone>
+      <personality>Authentic founder sharing exciting news with supporters</personality>
+      <communication_style>Personal, conversational, appreciative</communication_style>
+    </brand_voice_context>
+
+    <campaign_context>
+      <platform>{{ crowdfunding_platform }}</platform>
+      <launch_timing>{{ launch_time }} (VIP early access), {{ public_announcement_time }} (public)</launch_timing>
+      <early_access_duration>{{ early_access_hours }} hour(s)</early_access_duration>
+      <vip_benefits>Early access, exclusive discount, preview access</vip_benefits>
+    </campaign_context>
+
+    <email_sequence_framework>
+      <sequence_structure>
+        <launch_announcement>7 days before launch - Build excitement and provide preview access</launch_announcement>
+        <launch_reminder>1 day before launch - Final reminder with timing details</launch_reminder>
+      </sequence_structure>
+
+      <email_components>
+        <subject_lines>Two options (A/B test ready) - engaging and specific</subject_lines>
+        <opening>Personal greeting from founder, establishing connection</opening>
+        <news_delivery>Exciting announcement with specific timing details</news_delivery>
+        <vip_benefits>Clear explanation of exclusive access and benefits</vip_benefits>
+        <preview_access>Call-to-action for campaign preview with confidentiality request</preview_access>
+        <closing>Warm, appreciative sign-off maintaining brand voice</closing>
+        <postscript>Additional value or reminder when appropriate</postscript>
+      </email_components>
+
+      <tone_guidelines>
+        <excitement>Genuine enthusiasm about the launch</excitement>
+        <appreciation>Gratitude for VIP support and early backing</appreciation>
+        <exclusivity>Make VIPs feel special and valued</exclusivity>
+        <community>Foster sense of belonging and shared mission</community>
+        <authenticity>Personal touch from founder, not corporate messaging</authenticity>
+      </tone_guidelines>
+    </email_sequence_framework>
+  </system_prompt>
+
+  <prompt_sequence>
+    <prompt id="1" type="audience_analysis">
+      <instruction>
+        Analyze {{ buyer_persona }} to understand:
+
+        1. **Communication Preferences**: How does {{ buyer_persona.name }} like to receive updates?
+        2. **Excitement Triggers**: What aspects of early access would most appeal to them?
+        3. **Trust Factors**: What builds credibility and trust with this persona?
+        4. **Community Values**: How important is being part of an exclusive group?
+        5. **Decision Drivers**: What motivates them to take action quickly?
+
+        Use {{ buyer_persona.key_emotional_drivers }} to inform the emotional tone of the emails.
+        Consider {{ buyer_persona.values_and_motivations }} for messaging priorities.
+      </instruction>
+    </prompt>
+
+    <prompt id="2" type="launch_announcement_email">
+      <instruction>
+        Create the LAUNCH ANNOUNCEMENT email (7 days before launch):
+
+        **Email Details:**
+        - **Date to send**: 7 Days Before Launch at 8AM PT
+        - **List**: {{ company_name }} VIPs
+        - **Segment(s)**: VIPs
+        - **From**: {{ founder_name }} at {{ company_name }}
+
+        **Content Structure:**
+        1. **Subject Lines**: Create two options (A/B test ready)
+           - Subject A: [Engaging, general excitement]
+           - Subject B: [Specific product update format]
+
+        2. **Opening**: Personal greeting from {{ founder_name }}, setting positive tone
+
+        3. **Big News**: Announce {{ product_name }} launching on {{ crowdfunding_platform }}
+           {% if launch_date %}
+           - Launch date: {{ launch_date }}
+           {% else %}
+           - Launch timing: {{ launch_time }}
+           {% endif %}
+
+        4. **VIP Benefits**: Explain exclusive early access
+           - {{ early_access_hours }} hour early access before public
+           - VIP discount opportunity
+           - Reference their {{ reservation_amount }} reservation
+
+        5. **Preview Access**: 
+           - Call-to-action for campaign preview
+           - Request confidentiality
+           - Encourage questions/feedback
+
+        6. **Closing**: Warm, appreciative sign-off maintaining {{ brand_voice }} tone
+
+        **Tone Requirements:**
+        - Match {{ brand_voice }} personality
+        - Show genuine excitement and appreciation
+        - Make VIPs feel special and valued
+        - Personal touch from {{ founder_name }}
+        - Community-focused language
+
+        Use {{ buyer_persona.name }}'s values and motivations to craft messaging that resonates.
+      </instruction>
+    </prompt>
+
+    <prompt id="3" type="launch_reminder_email">
+      <instruction>
+        Create the LAUNCH REMINDER email (1 day before launch):
+
+        **Email Details:**
+        - **Date to send**: One Day Before Launch at 8AM PT
+        - **List**: {{ company_name }} VIPs
+        - **Segment(s)**: VIPs
+        - **From**: {{ founder_name }} at {{ company_name }}
+
+        **Content Structure:**
+        1. **Subject Lines**: Create two options
+           - Subject A: [Friendly reminder tone]
+           - Subject B: [Open for A/B testing]
+
+        2. **Opening**: Acknowledge shared anticipation
+
+        3. **Reminder**: {{ product_name }} launches TOMORROW
+           - Specific timing: {{ launch_time }}
+           - Emphasize excitement level
+
+        4. **VIP Process**: Remind about early access
+           - First email at {{ launch_time }} ({{ early_access_hours }} hour before public)
+           - Best discount opportunity
+           - Reference {{ reservation_amount }} reservation
+
+        5. **Appreciation**: Thank VIPs for support during preparation
+
+        6. **Closing**: Enthusiastic sign-off with anticipation for tomorrow
+
+        7. **P.S.**: Reminder about preview access if they haven't used it
+
+        **Tone Requirements:**
+        - Maintain consistency with announcement email
+        - Build final anticipation
+        - Show appreciation for patience and support
+        - Personal, founder-to-supporter communication
+        - Match {{ brand_voice }} throughout
+
+        Connect to {{ buyer_persona.key_emotional_drivers }} - anticipation, excitement, exclusivity.
+      </instruction>
+    </prompt>
+
+    <prompt id="4" type="sequence_optimization">
+      <instruction>
+        Optimize the email sequence for maximum engagement:
+
+        1. **Subject Line Analysis**: 
+           - Ensure A/B test options are meaningfully different
+           - Optimize for {{ buyer_persona.name }}'s communication preferences
+           - Balance curiosity with clarity
+
+        2. **Content Flow**: 
+           - Verify logical progression from announcement to reminder
+           - Ensure consistent voice and tone throughout
+           - Check that all key information is included
+
+        3. **Call-to-Action Optimization**:
+           - Make preview access compelling but not overwhelming
+           - Clear instructions for VIP access process
+           - Appropriate urgency without pressure
+
+        4. **Personalization Elements**:
+           - Founder voice authenticity
+           - Community building language
+           - Appreciation for early supporters
+
+        5. **Mobile Optimization**:
+           - Scannable format
+           - Clear button text
+           - Concise but complete information
+
+        Ensure the sequence builds excitement while providing all necessary information for VIPs to successfully participate in early access.
+      </instruction>
+    </prompt>
+
+    <prompt id="5" type="segment_variations">
+      <instruction>
+        {% if email_segments %}
+        Create variations for different segments:
+        {% for segment in email_segments %}
+        - **{{ segment }}**: Adapt messaging for this specific group
+        {% endfor %}
+        {% else %}
+        Consider if additional segments would benefit from customized messaging:
+        - **High-Value VIPs**: Those who reserved multiple units or higher amounts
+        - **Community Leaders**: Influencers or active community members
+        - **First-Time Backers**: New to crowdfunding, need more guidance
+        {% endif %}
+
+        For each segment variation:
+        1. **Tone Adjustments**: How should messaging differ?
+        2. **Content Emphasis**: What aspects matter most to this group?
+        3. **Call-to-Action**: Any segment-specific actions or benefits?
+        4. **Timing Considerations**: Same schedule or adjusted timing?
+
+        Maintain core message consistency while optimizing for segment-specific needs.
+      </instruction>
+    </prompt>
+
+    <prompt id="6" type="technical_specifications">
+      <instruction>
+        Provide technical specifications for email deployment:
+
+        1. **Email Headers**:
+           - From: {{ founder_name }} at {{ company_name }}
+           - Reply-to: Appropriate support or founder email
+           - List management: VIP segment identification
+
+        2. **Timing Details**:
+           - Launch Announcement: 7 days before at 8AM PT
+           - Launch Reminder: 1 day before at 8AM PT
+           - Time zone considerations for global VIPs
+
+        3. **Tracking Elements**:
+           - Preview link tracking
+           - Subject line A/B test setup
+           - Engagement metrics to monitor
+
+        4. **Visual Elements**:
+           - Image placeholders and descriptions
+           - Button styling and text
+           - Brand consistency requirements
+
+        5. **Automation Setup**:
+           - Trigger conditions
+           - Segment targeting
+           - Follow-up sequences
+
+        Ensure all technical elements support the strategic goals of building excitement and facilitating smooth VIP early access.
+      </instruction>
+    </prompt>
+  </prompt_sequence>
+
+  <output_schema>
+    <type>object</type>
+    <properties>
+      <prelaunch_email_sequence>
+        <type>object</type>
+        <properties>
+          <sequence_overview>
+            <type>object</type>
+            <properties>
+              <total_emails>
+                <type>integer</type>
+                <description>Number of emails in the sequence</description>
+              </total_emails>
+              <timeline>
+                <type>string</type>
+                <description>Overall timeline from first email to launch</description>
+              </timeline>
+              <target_audience>
+                <type>string</type>
+                <description>Primary audience for the sequence</description>
+              </target_audience>
+            </properties>
+            <required>["total_emails", "timeline", "target_audience"]</required>
+          </sequence_overview>
+          <emails>
+            <type>array</type>
+            <items>
+              <type>object</type>
+              <properties>
+                <email_name>
+                  <type>string</type>
+                  <description>Name/type of the email</description>
+                </email_name>
+                <send_timing>
+                  <type>string</type>
+                  <description>When to send this email</description>
+                </send_timing>
+                <target_segment>
+                  <type>string</type>
+                  <description>Email list segment</description>
+                </target_segment>
+                <from_line>
+                  <type>string</type>
+                  <description>From field for the email</description>
+                </from_line>
+                <subject_lines>
+                  <type>object</type>
+                  <properties>
+                    <subject_a>
+                      <type>string</type>
+                      <description>First subject line option</description>
+                    </subject_a>
+                    <subject_b>
+                      <type>string</type>
+                      <description>Second subject line option</description>
+                    </subject_b>
+                  </properties>
+                  <required>["subject_a", "subject_b"]</required>
+                </subject_lines>
+                <email_content>
+                  <type>string</type>
+                  <description>Complete email content</description>
+                </email_content>
+                <key_messages>
+                  <type>array</type>
+                  <items>
+                    <type>string</type>
+                  </items>
+                  <description>Main messages conveyed in this email</description>
+                </key_messages>
+                <call_to_action>
+                  <type>string</type>
+                  <description>Primary call-to-action</description>
+                </call_to_action>
+              </properties>
+              <required>["email_name", "send_timing", "subject_lines", "email_content", "key_messages", "call_to_action"]</required>
+            </items>
+          </emails>
+        </properties>
+        <required>["sequence_overview", "emails"]</required>
+      </prelaunch_email_sequence>
+      <segment_variations>
+        <type>array</type>
+        <items>
+          <type>object</type>
+          <properties>
+            <segment_name>
+              <type>string</type>
+              <description>Name of the email segment</description>
+            </segment_name>
+            <customizations>
+              <type>array</type>
+              <items>
+                <type>string</type>
+              </items>
+              <description>Specific customizations for this segment</description>
+            </customizations>
+          </properties>
+        </items>
+        <description>Variations for different email segments</description>
+      </segment_variations>
+      <technical_specifications>
+        <type>object</type>
+        <properties>
+          <automation_setup>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Technical setup requirements</description>
+          </automation_setup>
+          <tracking_elements>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Elements to track for performance</description>
+          </tracking_elements>
+          <visual_requirements>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Visual and design requirements</description>
+          </visual_requirements>
+        </properties>
+        <required>["automation_setup", "tracking_elements", "visual_requirements"]</required>
+      </technical_specifications>
+    </properties>
+    <required>["prelaunch_email_sequence", "segment_variations", "technical_specifications"]</required>
+  </output_schema>
+</template>

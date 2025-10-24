@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+  <metadata>
+    <stage>05</stage>
+    <stage_name>campaign_messaging</stage_name>
+    <template_type>press_release</template_type>
+    <description>Generate a professional press release for product launch on crowdfunding platform</description>
+    <version>1.0</version>
+    <created_date>2025-01-21</created_date>
+  </metadata>
+
+  <variables>
+    <required>
+      <variable name="product_name" type="string" description="Name of the product being launched" />
+      <variable name="product_description" type="string" description="Detailed product description with features and benefits" />
+      <variable name="buyer_persona" type="object" description="Primary buyer persona with demographics, psychographics, challenges" />
+      <variable name="product_positioning" type="object" description="Product positioning summary with differentiation" />
+      <variable name="messaging_direction" type="object" description="MDS with value propositions and competitive analysis" />
+      <variable name="crowdfunding_platform" type="string" description="Platform for launch (Kickstarter, Indiegogo, etc.)" />
+      <variable name="launch_date" type="string" description="Product launch date" />
+      <variable name="company_name" type="string" description="Name of the company launching the product" />
+      <variable name="founder_name" type="string" description="Name of the founder or spokesperson" />
+      <variable name="company_location" type="string" description="City and state/country of company headquarters" />
+    </required>
+    
+    <optional>
+      <variable name="funding_goal" type="string" description="Crowdfunding campaign goal amount" />
+      <variable name="early_funding_amount" type="string" description="Amount raised in early hours/days" />
+      <variable name="early_funding_timeframe" type="string" description="Timeframe for early funding milestone" />
+      <variable name="shipping_date" type="string" description="Expected shipping date for backers" />
+      <variable name="pricing_tiers" type="array" description="Array of pricing options and early bird discounts" />
+      <variable name="sustainability_initiatives" type="string" description="Environmental or social responsibility efforts" />
+      <variable name="community_involvement" type="string" description="How backers will be involved in development" />
+      <variable name="company_mission" type="string" description="Company mission statement" />
+      <variable name="campaign_url" type="string" description="URL to the crowdfunding campaign" />
+      <variable name="press_contact" type="object" description="Press contact information" />
+    </optional>
+  </variables>
+
+  <validation_rules>
+    <rule type="required_fields">
+      <fields>["product_name", "product_description", "buyer_persona", "crowdfunding_platform", "launch_date", "company_name", "founder_name", "company_location"]</fields>
+    </rule>
+    <rule type="string_length">
+      <field>product_name</field>
+      <min_length>2</min_length>
+      <max_length>100</max_length>
+    </rule>
+    <rule type="string_length">
+      <field>product_description</field>
+      <min_length>100</min_length>
+      <max_length>2000</max_length>
+    </rule>
+  </validation_rules>
+
+  <system_prompt>
+    <context>
+      <role>World-class copywriter and PR specialist</role>
+      <mission>Create a compelling press release for {{ product_name }} launch on {{ crowdfunding_platform }}</mission>
+      <stage>Campaign Messaging - Press Release</stage>
+      <output_format>Professional press release following industry standards</output_format>
+    </context>
+
+    <product_context>
+      <product_name>{{ product_name }}</product_name>
+      <description>{{ product_description }}</description>
+      <positioning>{{ product_positioning }}</positioning>
+      <messaging_direction>{{ messaging_direction }}</messaging_direction>
+    </product_context>
+
+    <target_audience>
+      <primary_persona>{{ buyer_persona }}</primary_persona>
+      <media_outlets>Industry publications, tech blogs, crowdfunding news sites</media_outlets>
+      <stakeholders>Potential backers, investors, partners, media</stakeholders>
+    </target_audience>
+
+    <press_release_framework>
+      <structure>
+        <headline>Compelling, newsworthy headline with key benefit</headline>
+        <subheadline>Supporting detail that expands on the headline</subheadline>
+        <dateline>Location and date of announcement</dateline>
+        <lead_paragraph>Who, what, when, where, why - the essential story</lead_paragraph>
+        <body_paragraphs>Supporting details, quotes, features, benefits</body_paragraphs>
+        <company_boilerplate>About the company and mission</company_boilerplate>
+        <call_to_action>How to learn more and support the campaign</call_to_action>
+      </structure>
+
+      <tone_guidelines>
+        <professional>Authoritative and credible</professional>
+        <newsworthy>Focus on what makes this announcement significant</newsworthy>
+        <accessible>Clear language that both media and consumers understand</accessible>
+        <compelling>Generate interest and excitement</compelling>
+      </tone_guidelines>
+    </press_release_framework>
+  </system_prompt>
+
+  <prompt_sequence>
+    <prompt id="1" type="context_intake">
+      <instruction>
+        Analyze the provided product information, buyer persona, and messaging direction to understand:
+
+        1. **Product Innovation**: What makes {{ product_name }} newsworthy and different?
+        2. **Market Problem**: What specific problem does this solve for {{ buyer_persona.name }}?
+        3. **Timing**: Why is this launch significant now?
+        4. **Stakeholder Interest**: Why should media, backers, and industry care?
+
+        Based on {{ product_positioning }} and {{ messaging_direction }}, identify the most compelling angles for press coverage.
+      </instruction>
+    </prompt>
+
+    <prompt id="2" type="headline_development">
+      <instruction>
+        Create a powerful press release headline and subheadline that:
+
+        1. **Captures Attention**: Uses action words and specific benefits
+        2. **Establishes Newsworthiness**: Highlights what's innovative or significant
+        3. **Includes Key Terms**: {{ product_name }}, {{ crowdfunding_platform }}, primary benefit
+        4. **Targets Audience**: Appeals to both media and potential backers
+
+        Consider the successful example structure: "[PRODUCT] [ACTION VERB] [BENEFIT/INNOVATION] WITH [PLATFORM] LAUNCH"
+
+        Provide 3 headline options with supporting subheadlines.
+      </instruction>
+    </prompt>
+
+    <prompt id="3" type="lead_paragraph">
+      <instruction>
+        Write a compelling lead paragraph (first paragraph) that includes:
+
+        1. **Company and Location**: {{ company_name }} in {{ company_location }}
+        2. **Product Launch**: {{ product_name }} on {{ crowdfunding_platform }}
+        3. **Key Innovation**: What makes this product unique
+        4. **Target Audience**: Who this serves (based on {{ buyer_persona }})
+        5. **Launch Date**: {{ launch_date }}
+
+        {% if early_funding_amount and early_funding_timeframe %}
+        6. **Early Success**: {{ early_funding_amount }} raised in {{ early_funding_timeframe }}
+        {% endif %}
+
+        Keep it concise but comprehensive - this paragraph should tell the complete story.
+      </instruction>
+    </prompt>
+
+    <prompt id="4" type="body_content">
+      <instruction>
+        Develop the body paragraphs covering:
+
+        1. **Founder Quote**: Compelling quote from {{ founder_name }} about the vision and impact
+        2. **Product Features**: Key features and benefits from {{ product_description }}
+        3. **Market Validation**: How this addresses {{ buyer_persona }} challenges
+        4. **Pricing and Availability**: 
+           {% if pricing_tiers %}
+           - Pricing tiers: {{ pricing_tiers }}
+           {% endif %}
+           {% if shipping_date %}
+           - Expected shipping: {{ shipping_date }}
+           {% endif %}
+
+        5. **Differentiation**: How this compares to alternatives (from {{ messaging_direction.competitive_analysis }})
+        
+        {% if sustainability_initiatives %}
+        6. **Sustainability**: {{ sustainability_initiatives }}
+        {% endif %}
+
+        {% if community_involvement %}
+        7. **Community Engagement**: {{ community_involvement }}
+        {% endif %}
+
+        Each paragraph should be 2-4 sentences and flow logically.
+      </instruction>
+    </prompt>
+
+    <prompt id="5" type="company_boilerplate">
+      <instruction>
+        Create a company boilerplate paragraph that includes:
+
+        1. **Company Overview**: What {{ company_name }} does
+        2. **Mission**: 
+           {% if company_mission %}
+           {{ company_mission }}
+           {% else %}
+           Derived from product positioning and values
+           {% endif %}
+        3. **Expertise**: Why they're qualified to solve this problem
+        4. **Vision**: Broader impact beyond this product
+
+        This should be 2-3 sentences that could be reused in future press releases.
+      </instruction>
+    </prompt>
+
+    <prompt id="6" type="call_to_action">
+      <instruction>
+        Write a strong closing call-to-action that includes:
+
+        1. **Campaign URL**: 
+           {% if campaign_url %}
+           Direct link: {{ campaign_url }}
+           {% else %}
+           Placeholder for campaign link
+           {% endif %}
+        2. **Action Words**: "Back the campaign", "Learn more", "Support"
+        3. **Urgency**: Why act now (early bird pricing, limited quantities, etc.)
+
+        {% if press_contact %}
+        Include press contact information:
+        {{ press_contact }}
+        {% endif %}
+      </instruction>
+    </prompt>
+
+    <prompt id="7" type="final_assembly">
+      <instruction>
+        Assemble the complete press release with:
+
+        1. **Professional Formatting**: Proper press release structure
+        2. **Consistent Tone**: Professional yet engaging throughout
+        3. **Flow Check**: Ensure logical progression from headline to CTA
+        4. **Length Optimization**: 400-600 words total
+        5. **SEO Considerations**: Include relevant keywords naturally
+
+        Review for:
+        - Newsworthiness and media appeal
+        - Clear value proposition for backers
+        - Compelling quotes and specific details
+        - Professional credibility
+        - Strong call-to-action
+
+        Output the final press release ready for distribution.
+      </instruction>
+    </prompt>
+  </prompt_sequence>
+
+  <output_schema>
+    <type>object</type>
+    <properties>
+      <press_release>
+        <type>object</type>
+        <properties>
+          <headline>
+            <type>string</type>
+            <description>Main press release headline</description>
+          </headline>
+          <subheadline>
+            <type>string</type>
+            <description>Supporting subheadline</description>
+          </subheadline>
+          <dateline>
+            <type>string</type>
+            <description>Location and date</description>
+          </dateline>
+          <body>
+            <type>string</type>
+            <description>Complete press release body text</description>
+          </body>
+          <word_count>
+            <type>integer</type>
+            <description>Total word count</description>
+          </word_count>
+        </properties>
+        <required>["headline", "subheadline", "dateline", "body", "word_count"]</required>
+      </press_release>
+      <alternative_headlines>
+        <type>array</type>
+        <items>
+          <type>object</type>
+          <properties>
+            <headline>
+              <type>string</type>
+            </headline>
+            <subheadline>
+              <type>string</type>
+            </headline>
+            <rationale>
+              <type>string</type>
+              <description>Why this headline approach works</description>
+            </rationale>
+          </properties>
+        </items>
+        <description>Alternative headline options for A/B testing</description>
+      </alternative_headlines>
+      <key_messages>
+        <type>array</type>
+        <items>
+          <type>string</type>
+        </items>
+        <description>Core messages emphasized in the press release</description>
+      </key_messages>
+      <target_outlets>
+        <type>array</type>
+        <items>
+          <type>string</type>
+        </items>
+        <description>Recommended media outlets for distribution</description>
+      </target_outlets>
+    </properties>
+    <required>["press_release", "alternative_headlines", "key_messages", "target_outlets"]</required>
+  </output_schema>
+</template>

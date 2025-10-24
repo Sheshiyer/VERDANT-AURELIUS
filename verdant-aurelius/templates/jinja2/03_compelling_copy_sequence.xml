@@ -1,0 +1,416 @@
+<prompt_sequence stage="03-compelling-copy" name="Compelling Copy & Voice Development">
+  <description>
+    Develop brand voice, narrative frameworks, and copy templates that drive emotional
+    connection and conversion across all campaign touchpoints.
+  </description>
+
+  <context_requirements>
+    <foundation_context>{{ foundation_data | tojson }}</foundation_context>
+    <market_context>{{ market_data | tojson }}</market_context>
+    <product_context>{{ product_data | tojson }}</product_context>
+    <user_inputs>{{ user_inputs | tojson }}</user_inputs>
+  </context_requirements>
+
+  <prompt name="voice_architecture" order="1">
+    <instruction>
+      Define {{ product_name }}'s brand voice by establishing personality traits,
+      communication style, and voice attributes that differentiate from competitors
+      while resonating authentically with target personas.
+    </instruction>
+    
+    <context_variables>
+      <product_name>{{ product_name }}</product_name>
+      <brand_values>{{ foundation_data.brand_dna.values | tojson }}</brand_values>
+      <personas>{{ market_data.primary_personas | tojson }}</personas>
+      <competitors>{{ market_data.competitor_landscape | tojson }}</competitors>
+      <positioning>{{ product_data.positioning_strategy | tojson }}</positioning>
+    </context_variables>
+    
+    <expected_output>
+      {
+        "brand_personality": {
+          "core_traits": ["string"],
+          "personality_description": "string",
+          "human_archetype": "string",
+          "brand_character": "string"
+        },
+        "voice_attributes": [
+          {
+            "attribute": "string",
+            "description": "string",
+            "examples": ["string"],
+            "opposite_to_avoid": "string"
+          }
+        ],
+        "communication_style": {
+          "formality_level": "formal|conversational|casual",
+          "complexity_level": "simple|moderate|sophisticated",
+          "emotional_range": "reserved|balanced|expressive",
+          "humor_style": "none|subtle|playful|bold"
+        },
+        "voice_differentiation": {
+          "unique_elements": ["string"],
+          "competitor_comparison": {
+            "[competitor_name]": {
+              "their_voice": "string",
+              "our_difference": "string"
+            }
+          }
+        }
+      }
+    </expected_output>
+  </prompt>
+
+  <prompt name="tone_guidelines" order="2">
+    <instruction>
+      Create comprehensive tone guidelines that show how the brand voice adapts
+      across different situations, personas, and campaign phases while maintaining
+      core personality consistency.
+    </instruction>
+    
+    <context_variables>
+      <voice_attributes>{{ previous_output.voice_architecture | tojson }}</voice_attributes>
+      <personas>{{ market_data.primary_personas | tojson }}</personas>
+      <campaign_phases>{{ foundation_data.campaign_timeline | tojson }}</campaign_phases>
+    </context_variables>
+    
+    <dependencies>
+      <requires>voice_architecture</requires>
+    </dependencies>
+    
+    <expected_output>
+      {
+        "base_tone": {
+          "description": "string",
+          "key_characteristics": ["string"],
+          "emotional_foundation": "string"
+        },
+        "situational_tones": {
+          "educational": {
+            "tone_description": "string",
+            "language_style": "string",
+            "example_phrases": ["string"]
+          },
+          "promotional": {
+            "tone_description": "string",
+            "urgency_level": "string",
+            "example_phrases": ["string"]
+          },
+          "supportive": {
+            "tone_description": "string",
+            "empathy_level": "string",
+            "example_phrases": ["string"]
+          },
+          "celebratory": {
+            "tone_description": "string",
+            "energy_level": "string",
+            "example_phrases": ["string"]
+          }
+        },
+        "persona_adaptations": {
+          "[persona_name]": {
+            "tone_adjustments": "string",
+            "language_preferences": ["string"],
+            "communication_approach": "string",
+            "topics_to_emphasize": ["string"],
+            "topics_to_avoid": ["string"]
+          }
+        },
+        "campaign_phase_tones": {
+          "pre_launch": "string",
+          "launch": "string",
+          "mid_campaign": "string",
+          "final_push": "string",
+          "post_campaign": "string"
+        }
+      }
+    </expected_output>
+  </prompt>
+
+  <prompt name="narrative_frameworks" order="3">
+    <instruction>
+      Develop compelling narrative frameworks including brand story, customer transformation
+      stories, and problem-solution narratives that create emotional connection and drive action.
+    </instruction>
+    
+    <context_variables>
+      <voice_tone>{{ previous_output.tone_guidelines | tojson }}</voice_tone>
+      <personas>{{ market_data.primary_personas | tojson }}</personas>
+      <value_architecture>{{ product_data.value_hierarchy | tojson }}</value_architecture>
+      <brand_mission>{{ foundation_data.brand_dna.mission | tojson }}</brand_mission>
+    </context_variables>
+    
+    <dependencies>
+      <requires>tone_guidelines</requires>
+    </dependencies>
+    
+    <expected_output>
+      {
+        "brand_story": {
+          "origin_story": {
+            "founding_moment": "string",
+            "inspiration": "string",
+            "early_challenges": "string",
+            "breakthrough_moment": "string"
+          },
+          "mission_narrative": {
+            "why_we_exist": "string",
+            "problem_we_solve": "string",
+            "change_we_create": "string",
+            "future_we_envision": "string"
+          },
+          "founder_story": {
+            "personal_connection": "string",
+            "expertise_credibility": "string",
+            "passion_driver": "string"
+          }
+        },
+        "customer_transformation_stories": {
+          "[persona_name]": {
+            "before_state": {
+              "current_situation": "string",
+              "pain_points": ["string"],
+              "emotional_state": "string",
+              "daily_struggles": ["string"]
+            },
+            "transformation_journey": {
+              "discovery_moment": "string",
+              "decision_process": "string",
+              "implementation": "string",
+              "early_wins": ["string"]
+            },
+            "after_state": {
+              "new_reality": "string",
+              "benefits_realized": ["string"],
+              "emotional_transformation": "string",
+              "life_improvements": ["string"]
+            }
+          }
+        },
+        "problem_solution_narratives": [
+          {
+            "problem_story": {
+              "problem_description": "string",
+              "impact_on_personas": "string",
+              "current_solutions_failing": "string",
+              "emotional_cost": "string"
+            },
+            "agitation_elements": [
+              "string"
+            ],
+            "solution_reveal": {
+              "our_approach": "string",
+              "why_different": "string",
+              "proof_of_concept": "string"
+            },
+            "outcome_vision": {
+              "immediate_benefits": ["string"],
+              "long_term_transformation": "string",
+              "broader_impact": "string"
+            }
+          }
+        ]
+      }
+    </expected_output>
+  </prompt>
+
+  <prompt name="copy_templates" order="4">
+    <instruction>
+      Create proven copy templates and formulas for headlines, body copy, and CTAs
+      that can be adapted across different channels and campaign phases.
+    </instruction>
+    
+    <context_variables>
+      <narratives>{{ previous_output.narrative_frameworks | tojson }}</narratives>
+      <voice_tone>{{ previous_output.tone_guidelines | tojson }}</voice_tone>
+      <personas>{{ market_data.primary_personas | tojson }}</personas>
+      <value_props>{{ product_data.value_propositions | tojson }}</value_props>
+    </context_variables>
+    
+    <dependencies>
+      <requires>narrative_frameworks</requires>
+    </dependencies>
+    
+    <expected_output>
+      {
+        "headline_formulas": [
+          {
+            "formula_name": "string",
+            "structure": "string",
+            "psychological_trigger": "string",
+            "best_use_cases": ["string"],
+            "examples": [
+              {
+                "headline": "string",
+                "persona_target": "string",
+                "context": "string"
+              }
+            ]
+          }
+        ],
+        "body_copy_frameworks": [
+          {
+            "framework_name": "string",
+            "structure": "string",
+            "key_elements": ["string"],
+            "ideal_length": "string",
+            "best_channels": ["string"],
+            "template": "string",
+            "example_application": "string"
+          }
+        ],
+        "cta_formulas": [
+          {
+            "formula_type": "string",
+            "structure": "string",
+            "psychological_principle": "string",
+            "urgency_level": "low|medium|high",
+            "examples": [
+              {
+                "cta_text": "string",
+                "context": "string",
+                "expected_action": "string"
+              }
+            ]
+          }
+        ],
+        "email_templates": [
+          {
+            "template_name": "string",
+            "purpose": "string",
+            "structure": "string",
+            "key_components": ["string"],
+            "personalization_points": ["string"]
+          }
+        ]
+      }
+    </expected_output>
+  </prompt>
+
+  <prompt name="emotional_persuasion_framework" order="5">
+    <instruction>
+      Develop comprehensive emotional triggers and persuasion elements that ethically
+      drive conversion while building genuine connection and trust with each persona.
+    </instruction>
+    
+    <context_variables>
+      <personas>{{ market_data.primary_personas | tojson }}</personas>
+      <copy_templates>{{ previous_output.copy_templates | tojson }}</copy_templates>
+      <narratives>{{ previous_output.narrative_frameworks | tojson }}</narratives>
+      <campaign_goals>{{ foundation_data.campaign_goals | tojson }}</campaign_goals>
+    </context_variables>
+    
+    <dependencies>
+      <requires>copy_templates</requires>
+    </dependencies>
+    
+    <expected_output>
+      {
+        "emotional_triggers": {
+          "[persona_name]": {
+            "primary_emotions": ["string"],
+            "trigger_phrases": ["string"],
+            "emotional_proof_points": ["string"],
+            "validation_strategies": ["string"],
+            "fear_motivators": ["string"],
+            "aspiration_drivers": ["string"]
+          }
+        },
+        "persuasion_psychology": {
+          "scarcity_frameworks": [
+            {
+              "scarcity_type": "string",
+              "messaging": "string",
+              "application": "string",
+              "ethical_boundaries": "string"
+            }
+          ],
+          "social_proof_strategies": [
+            {
+              "proof_type": "string",
+              "messaging_approach": "string",
+              "evidence_needed": "string",
+              "implementation": "string"
+            }
+          ],
+          "authority_builders": [
+            {
+              "authority_type": "string",
+              "credibility_elements": ["string"],
+              "messaging_integration": "string"
+            }
+          ],
+          "urgency_creators": [
+            {
+              "urgency_type": "string",
+              "messaging": "string",
+              "timeline_integration": "string",
+              "ethical_guidelines": "string"
+            }
+          ]
+        },
+        "objection_handling": {
+          "[persona_name]": {
+            "common_objections": ["string"],
+            "response_strategies": ["string"],
+            "proof_points": ["string"],
+            "risk_reversals": ["string"]
+          }
+        },
+        "trust_building_elements": {
+          "credibility_indicators": ["string"],
+          "transparency_commitments": ["string"],
+          "guarantee_frameworks": ["string"],
+          "testimonial_strategies": ["string"]
+        }
+      }
+    </expected_output>
+  </prompt>
+
+  <validation_gates>
+    <gate name="voice_authenticity" stage="after_voice_architecture">
+      <criteria>
+        <criterion>Voice attributes are distinctive and memorable</criterion>
+        <criterion>Personality traits align with brand values</criterion>
+        <criterion>Voice differentiates from competitors</criterion>
+        <criterion>Communication style resonates with personas</criterion>
+      </criteria>
+    </gate>
+    
+    <gate name="tone_consistency" stage="after_tone_guidelines">
+      <criteria>
+        <criterion>Base tone reflects core brand personality</criterion>
+        <criterion>Situational tones maintain brand consistency</criterion>
+        <criterion>Persona adaptations feel authentic</criterion>
+        <criterion>Campaign phase tones support objectives</criterion>
+      </criteria>
+    </gate>
+    
+    <gate name="narrative_power" stage="after_narrative_frameworks">
+      <criteria>
+        <criterion>Brand story is compelling and credible</criterion>
+        <criterion>Customer stories show clear transformation</criterion>
+        <criterion>Problem-solution narratives create urgency</criterion>
+        <criterion>All narratives align with brand voice</criterion>
+      </criteria>
+    </gate>
+    
+    <gate name="template_effectiveness" stage="after_copy_templates">
+      <criteria>
+        <criterion>Headlines use proven psychological triggers</criterion>
+        <criterion>Body copy frameworks are actionable</criterion>
+        <criterion>CTAs are clear and compelling</criterion>
+        <criterion>Templates adapt to different contexts</criterion>
+      </criteria>
+    </gate>
+    
+    <gate name="ethical_persuasion" stage="after_emotional_persuasion_framework">
+      <criteria>
+        <criterion>Emotional triggers are authentic and ethical</criterion>
+        <criterion>Persuasion elements build genuine value</criterion>
+        <criterion>Objection handling is honest and helpful</criterion>
+        <criterion>Trust building elements are verifiable</criterion>
+      </criteria>
+    </gate>
+  </validation_gates>
+</prompt_sequence>

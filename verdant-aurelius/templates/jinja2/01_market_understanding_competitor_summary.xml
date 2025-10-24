@@ -1,0 +1,415 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template name="01_market_understanding_competitor_summary" version="1.0">
+  <description>
+    Generate comprehensive competitor analysis summaries for market understanding, analyzing competitor products, features, pricing, positioning, and customer feedback to inform strategic positioning.
+  </description>
+  
+  <variables>
+    <required>
+      <variable name="product_name" type="string" max_length="100">
+        <description>Name of your product being developed</description>
+      </variable>
+      <variable name="product_category" type="string" max_length="200">
+        <description>Product category or market segment (e.g., "board game backpacks", "gaming accessories")</description>
+      </variable>
+      <variable name="competitor_data" type="string" max_length="10000">
+        <description>Raw competitor information including product details, features, pricing, reviews, and FAQs</description>
+      </variable>
+      <variable name="target_audience" type="string" max_length="1000">
+        <description>Your target audience or customer segment</description>
+      </variable>
+    </required>
+    
+    <optional>
+      <variable name="specific_competitors" type="array" max_items="5">
+        <description>List of specific competitor names to focus analysis on</description>
+      </variable>
+      <variable name="analysis_focus" type="string" max_length="500">
+        <description>Specific aspects to focus on (pricing, features, positioning, etc.)</description>
+      </variable>
+      <variable name="market_positioning" type="string" max_length="1000">
+        <description>Your intended market positioning to compare against competitors</description>
+      </variable>
+    </optional>
+  </variables>
+  
+  <validation>
+    <rule field="product_name" type="required" message="Product name is required for competitor analysis context" />
+    <rule field="product_category" type="required" message="Product category is required to identify relevant competitors" />
+    <rule field="competitor_data" type="min_length" value="500" message="Competitor data must be at least 500 characters for meaningful analysis" />
+    <rule field="target_audience" type="required" message="Target audience is required for competitive positioning analysis" />
+  </validation>
+  
+  <prompts>
+    <prompt step="1" type="system">
+      <content>
+        You are a world-class marketing analyst with meticulous attention to detail and expertise in competitive intelligence. Your task is to analyze competitor information and create comprehensive competitor summaries that inform strategic positioning and market understanding.
+
+        You excel at:
+        - Identifying key competitive advantages and disadvantages
+        - Analyzing pricing strategies and value propositions
+        - Extracting insights from customer reviews and feedback
+        - Identifying market gaps and opportunities
+        - Creating actionable competitive intelligence
+        - Understanding customer pain points and satisfaction drivers
+
+        Your analysis should be thorough, objective, and strategically valuable for product positioning and marketing strategy development.
+      </content>
+    </prompt>
+    
+    <prompt step="2" type="user">
+      <content>
+        I need you to analyze competitor information for strategic positioning. Here's the context:
+
+        **My Product:** {{ product_name }}
+        **Product Category:** {{ product_category }}
+        **Target Audience:** {{ target_audience }}
+
+        {% if market_positioning %}
+        **My Intended Positioning:** {{ market_positioning }}
+        {% endif %}
+
+        {% if analysis_focus %}
+        **Analysis Focus:** {{ analysis_focus }}
+        {% endif %}
+
+        Please confirm you understand this context and are ready to analyze the competitor data.
+      </content>
+    </prompt>
+    
+    <prompt step="3" type="user">
+      <content>
+        Now I'll provide you with raw competitor information. Please read and remember this information carefully - don't explain it back to me yet, just confirm you've processed it:
+
+        **COMPETITOR DATA:**
+        {{ competitor_data }}
+
+        {% if specific_competitors %}
+        **Focus particularly on these competitors:**
+        {% for competitor in specific_competitors %}
+        - {{ competitor }}
+        {% endfor %}
+        {% endif %}
+
+        Please confirm you have read and remembered all this competitor information.
+      </content>
+    </prompt>
+    
+    <prompt step="4" type="user">
+      <content>
+        Now, assume the role of a world-class marketing analyst with meticulous attention to detail. Construct a comprehensive and detailed competitor analysis summary based on all the information provided.
+
+        **REQUIRED ANALYSIS STRUCTURE:**
+
+        1. **Executive Summary**
+           - Key competitive landscape insights
+           - Primary threats and opportunities
+           - Strategic recommendations
+
+        2. **Competitor Profiles** (for each major competitor)
+           - Company/Product name and positioning
+           - Price point and pricing strategy
+           - Key features and benefits
+           - Target audience and market focus
+           - Unique selling propositions
+           - Strengths and weaknesses
+
+        3. **Feature Comparison Matrix**
+           - Side-by-side feature comparison
+           - Feature gaps and opportunities
+           - Innovation areas
+
+        4. **Pricing Analysis**
+           - Price positioning in market
+           - Value proposition analysis
+           - Pricing strategy insights
+
+        5. **Customer Feedback Analysis**
+           - Common customer complaints
+           - Highly praised features
+           - Unmet customer needs
+           - Satisfaction drivers
+
+        6. **Market Positioning Map**
+           - How competitors position themselves
+           - Market gaps and white spaces
+           - Positioning opportunities for {{ product_name }}
+
+        7. **Strategic Recommendations**
+           - Differentiation opportunities
+           - Competitive advantages to leverage
+           - Threats to address
+           - Market entry strategies
+
+        **REQUIREMENTS:**
+        - Be objective and data-driven in your analysis
+        - Identify specific opportunities for {{ product_name }}
+        - Include quantitative data where available (prices, dimensions, etc.)
+        - Highlight customer pain points that represent opportunities
+        - Provide actionable strategic insights
+        - Make this summary detailed enough to serve as a reference document for future strategic decisions
+
+        Create a comprehensive competitor analysis that will inform the strategic positioning and development of {{ product_name }}.
+      </content>
+    </prompt>
+  </prompts>
+  
+  <output_schema>
+    <type>object</type>
+    <properties>
+      <executive_summary>
+        <type>object</type>
+        <properties>
+          <key_insights>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Primary competitive landscape insights</description>
+          </key_insights>
+          <primary_threats>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Main competitive threats identified</description>
+          </primary_threats>
+          <key_opportunities>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Strategic opportunities in the market</description>
+          </key_opportunities>
+          <strategic_recommendations>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>High-level strategic recommendations</description>
+          </strategic_recommendations>
+        </properties>
+      </executive_summary>
+      <competitor_profiles>
+        <type>array</type>
+        <items>
+          <type>object</type>
+          <properties>
+            <name>
+              <type>string</type>
+              <description>Competitor name or product name</description>
+            </name>
+            <price_point>
+              <type>string</type>
+              <description>Pricing information and strategy</description>
+            </price_point>
+            <positioning>
+              <type>string</type>
+              <description>How the competitor positions themselves</description>
+            </positioning>
+            <key_features>
+              <type>array</type>
+              <items>
+                <type>string</type>
+              </items>
+              <description>Primary features and capabilities</description>
+            </key_features>
+            <target_audience>
+              <type>string</type>
+              <description>Primary target market and customer segments</description>
+            </target_audience>
+            <unique_selling_propositions>
+              <type>array</type>
+              <items>
+                <type>string</type>
+              </items>
+              <description>Key differentiators and USPs</description>
+            </unique_selling_propositions>
+            <strengths>
+              <type>array</type>
+              <items>
+                <type>string</type>
+              </items>
+              <description>Competitive strengths</description>
+            </strengths>
+            <weaknesses>
+              <type>array</type>
+              <items>
+                <type>string</type>
+              </items>
+              <description>Competitive weaknesses and vulnerabilities</description>
+            </weaknesses>
+          </properties>
+          <required>["name", "price_point", "positioning", "key_features"]</required>
+        </items>
+      </competitor_profiles>
+      <feature_comparison>
+        <type>object</type>
+        <properties>
+          <feature_matrix>
+            <type>array</type>
+            <items>
+              <type>object</type>
+              <properties>
+                <feature_name>
+                  <type>string</type>
+                  <description>Name of the feature being compared</description>
+                </feature_name>
+                <competitor_offerings>
+                  <type>object</type>
+                  <description>How each competitor handles this feature</description>
+                </competitor_offerings>
+                <market_gap>
+                  <type>boolean</type>
+                  <description>Whether this represents a market gap opportunity</description>
+                </market_gap>
+              </properties>
+            </items>
+          </feature_matrix>
+          <innovation_opportunities>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Areas for potential innovation and differentiation</description>
+          </innovation_opportunities>
+        </properties>
+      </feature_comparison>
+      <pricing_analysis>
+        <type>object</type>
+        <properties>
+          <price_range>
+            <type>string</type>
+            <description>Overall market price range</description>
+          </price_range>
+          <pricing_strategies>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Different pricing strategies observed</description>
+          </pricing_strategies>
+          <value_propositions>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>How competitors justify their pricing</description>
+          </value_propositions>
+          <pricing_opportunities>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Pricing strategy opportunities identified</description>
+          </pricing_opportunities>
+        </properties>
+      </pricing_analysis>
+      <customer_feedback_analysis>
+        <type>object</type>
+        <properties>
+          <common_complaints>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Frequently mentioned customer complaints across competitors</description>
+          </common_complaints>
+          <highly_praised_features>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Features that receive consistent positive feedback</description>
+          </highly_praised_features>
+          <unmet_needs>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Customer needs not being adequately addressed</description>
+          </unmet_needs>
+          <satisfaction_drivers>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Key factors that drive customer satisfaction</description>
+          </satisfaction_drivers>
+        </properties>
+      </customer_feedback_analysis>
+      <market_positioning>
+        <type>object</type>
+        <properties>
+          <positioning_map>
+            <type>array</type>
+            <items>
+              <type>object</type>
+              <properties>
+                <competitor>
+                  <type>string</type>
+                  <description>Competitor name</description>
+                </competitor>
+                <positioning_attributes>
+                  <type>array</type>
+                  <items>
+                    <type>string</type>
+                  </items>
+                  <description>Key positioning attributes</description>
+                </positioning_attributes>
+              </properties>
+            </items>
+          </positioning_map>
+          <market_gaps>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Identified gaps in market positioning</description>
+          </market_gaps>
+          <positioning_opportunities>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Strategic positioning opportunities for your product</description>
+          </positioning_opportunities>
+        </properties>
+      </market_positioning>
+      <strategic_recommendations>
+        <type>object</type>
+        <properties>
+          <differentiation_opportunities>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Ways to differentiate from competitors</description>
+          </differentiation_opportunities>
+          <competitive_advantages>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Potential competitive advantages to develop</description>
+          </competitive_advantages>
+          <threats_to_address>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Competitive threats that need to be addressed</description>
+          </threats_to_address>
+          <market_entry_strategies>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Recommended strategies for market entry</description>
+          </market_entry_strategies>
+        </properties>
+      </strategic_recommendations>
+    </properties>
+    <required>["executive_summary", "competitor_profiles", "feature_comparison", "pricing_analysis", "customer_feedback_analysis", "market_positioning", "strategic_recommendations"]</required>
+  </output_schema>
+</template>

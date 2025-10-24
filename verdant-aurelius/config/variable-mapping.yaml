@@ -1,0 +1,560 @@
+# Variable Mapping Configuration for Verdant Aurelius Content Manufacturing Pipeline
+# Defines variables, types, sources, constraints, and stage dependencies for the Seven Transmutations
+
+version: "1.0.0"
+created_at: "2025-01-26"
+description: "Variable definitions and validation rules for the Verdant Aurelius Content Manufacturing Pipeline"
+
+# Global Configuration
+global_config:
+  confidence_threshold: 0.8
+  max_retries: 3
+  validation_mode: "strict"  # strict, lenient, disabled
+  auto_inheritance: true
+
+# Variable Categories
+categories:
+  foundation: "Core project setup and brand requirements"
+  market: "Market research, personas, and competitive analysis"
+  product: "Product positioning, benefits, and differentiation"
+  messaging: "Brand voice, copy frameworks, and tone"
+  automation: "Email sequences, workflows, and timing"
+  campaigns: "Advertising, video content, and press materials"
+  retention: "Community building, engagement, and loyalty"
+
+# Stage Dependencies - What each stage requires from previous stages
+stage_dependencies:
+  "00":
+    requires: []
+    provides: ["project_overview", "brand_requirements", "target_demographic", "main_challenge"]
+  
+  "01":
+    requires: ["product_name", "product_description", "target_demographic", "main_challenge"]
+    provides: ["personas", "competitors", "market_insights"]
+  
+  "02":
+    requires: ["personas", "competitors", "product_name", "product_description"]
+    provides: ["positioning", "usps", "value_propositions"]
+  
+  "03":
+    requires: ["personas", "positioning", "brand_requirements"]
+    provides: ["brand_voice", "copy_frameworks", "tone_guidelines"]
+  
+  "04":
+    requires: ["personas", "brand_voice", "copy_frameworks", "positioning"]
+    provides: ["email_sequences", "automation_workflows", "timing_strategies"]
+  
+  "05":
+    requires: ["personas", "brand_voice", "positioning", "usps"]
+    provides: ["ad_copy", "video_scripts", "press_materials"]
+  
+  "06":
+    requires: ["personas", "brand_voice", "email_sequences", "positioning"]
+    provides: ["retention_strategies", "community_guidelines", "engagement_hooks"]
+
+# Variable Definitions
+variables:
+  # Foundation Variables (Stage 00)
+  project_name:
+    type: "string"
+    category: "foundation"
+    required: true
+    stage: 0
+    source: "user_input"
+    description: "Name of the project or product being developed"
+    constraints:
+      min_length: 2
+      max_length: 100
+      pattern: "^[a-zA-Z0-9\\s\\-_]+$"
+    examples: ["GameGuardian Backpack", "Verdant Aurelius", "Nova Content Pipeline"]
+
+  product_name:
+    type: "string"
+    category: "foundation"
+    required: true
+    stage: 0
+    source: "user_input"
+    description: "Official name of the product being marketed"
+    constraints:
+      min_length: 2
+      max_length: 50
+      pattern: "^[a-zA-Z0-9\\s\\-_]+$"
+    examples: ["GameGuardian Backpack", "Aurelius Content Suite"]
+
+  product_description:
+    type: "text"
+    category: "foundation"
+    required: true
+    stage: 0
+    source: "user_input"
+    description: "Detailed description of what the product does and its core functionality"
+    constraints:
+      min_length: 50
+      max_length: 1000
+      word_count_min: 10
+      word_count_max: 200
+    examples: ["A specialized backpack designed for board game enthusiasts to safely transport their games"]
+
+  target_demographic:
+    type: "string"
+    category: "foundation"
+    required: true
+    stage: 0
+    source: "user_input"
+    description: "Primary target audience for the product"
+    constraints:
+      min_length: 10
+      max_length: 200
+    examples: ["Board game enthusiasts aged 25-45", "Content creators and marketers", "Small business owners"]
+
+  main_challenge:
+    type: "text"
+    category: "foundation"
+    required: true
+    stage: 0
+    source: "user_input"
+    description: "Primary problem or challenge the product solves"
+    constraints:
+      min_length: 20
+      max_length: 500
+    examples: ["Difficulty transporting board games safely without damage", "Time-consuming content creation process"]
+
+  brand_voice_preference:
+    type: "enum"
+    category: "foundation"
+    required: false
+    stage: 0
+    source: "user_input"
+    description: "Preferred brand voice and tone"
+    options: ["professional", "friendly", "authoritative", "playful", "sophisticated", "casual", "inspiring"]
+    default: "friendly"
+
+  budget_range:
+    type: "enum"
+    category: "foundation"
+    required: false
+    stage: 0
+    source: "user_input"
+    description: "Marketing budget range for campaign planning"
+    options: ["under_1k", "1k_5k", "5k_10k", "10k_25k", "25k_50k", "50k_plus"]
+    default: "5k_10k"
+
+  # Market Understanding Variables (Stage 01)
+  personas:
+    type: "json_array"
+    category: "market"
+    required: true
+    stage: 1
+    source: "generated"
+    description: "Detailed buyer personas with demographics, psychographics, and pain points"
+    schema:
+      type: "array"
+      items:
+        type: "object"
+        properties:
+          name: {type: "string"}
+          demographics: {type: "object"}
+          psychographics: {type: "object"}
+          challenges: {type: "array"}
+          goals: {type: "array"}
+          preferred_channels: {type: "array"}
+    constraints:
+      min_items: 1
+      max_items: 5
+      confidence_threshold: 0.85
+
+  competitors:
+    type: "json_array"
+    category: "market"
+    required: true
+    stage: 1
+    source: "generated"
+    description: "Competitive analysis with strengths, weaknesses, and positioning"
+    schema:
+      type: "array"
+      items:
+        type: "object"
+        properties:
+          name: {type: "string"}
+          strengths: {type: "array"}
+          weaknesses: {type: "array"}
+          market_position: {type: "string"}
+          pricing: {type: "string"}
+    constraints:
+      min_items: 3
+      max_items: 10
+      confidence_threshold: 0.75
+
+  market_insights:
+    type: "json_object"
+    category: "market"
+    required: true
+    stage: 1
+    source: "generated"
+    description: "Market trends, opportunities, and threats analysis"
+    schema:
+      type: "object"
+      properties:
+        trends: {type: "array"}
+        opportunities: {type: "array"}
+        threats: {type: "array"}
+        market_size: {type: "string"}
+    constraints:
+      confidence_threshold: 0.70
+
+  # Product Detailing Variables (Stage 02)
+  positioning:
+    type: "json_object"
+    category: "product"
+    required: true
+    stage: 2
+    source: "generated"
+    description: "Product positioning statement and strategic placement"
+    schema:
+      type: "object"
+      properties:
+        statement: {type: "string"}
+        category: {type: "string"}
+        differentiation: {type: "string"}
+        key_benefits: {type: "array"}
+    constraints:
+      confidence_threshold: 0.85
+
+  usps:
+    type: "json_array"
+    category: "product"
+    required: true
+    stage: 2
+    source: "generated"
+    description: "Unique Selling Propositions that differentiate the product"
+    schema:
+      type: "array"
+      items:
+        type: "string"
+    constraints:
+      min_items: 3
+      max_items: 7
+      confidence_threshold: 0.80
+
+  value_propositions:
+    type: "json_array"
+    category: "product"
+    required: true
+    stage: 2
+    source: "generated"
+    description: "Value propositions for different customer segments"
+    schema:
+      type: "array"
+      items:
+        type: "object"
+        properties:
+          segment: {type: "string"}
+          value: {type: "string"}
+          proof_points: {type: "array"}
+    constraints:
+      min_items: 1
+      max_items: 5
+      confidence_threshold: 0.80
+
+  # Compelling Copy Variables (Stage 03)
+  brand_voice:
+    type: "json_object"
+    category: "messaging"
+    required: true
+    stage: 3
+    source: "generated"
+    description: "Detailed brand voice guidelines and characteristics"
+    schema:
+      type: "object"
+      properties:
+        tone: {type: "string"}
+        personality: {type: "array"}
+        characteristics: {type: "array"}
+        do_say: {type: "array"}
+        dont_say: {type: "array"}
+        examples: {type: "array"}
+    constraints:
+      confidence_threshold: 0.85
+
+  copy_frameworks:
+    type: "json_object"
+    category: "messaging"
+    required: true
+    stage: 3
+    source: "generated"
+    description: "Copy frameworks and templates for consistent messaging"
+    schema:
+      type: "object"
+      properties:
+        aida: {type: "object"}
+        pas: {type: "object"}
+        before_after_bridge: {type: "object"}
+        problem_solution: {type: "object"}
+    constraints:
+      confidence_threshold: 0.80
+
+  tone_guidelines:
+    type: "json_object"
+    category: "messaging"
+    required: true
+    stage: 3
+    source: "generated"
+    description: "Specific tone guidelines for different contexts and channels"
+    schema:
+      type: "object"
+      properties:
+        email: {type: "string"}
+        social_media: {type: "string"}
+        advertising: {type: "string"}
+        website: {type: "string"}
+    constraints:
+      confidence_threshold: 0.75
+
+  # Email Strategy Variables (Stage 04)
+  email_sequences:
+    type: "json_object"
+    category: "automation"
+    required: true
+    stage: 4
+    source: "generated"
+    description: "Email sequences for different customer journey stages"
+    schema:
+      type: "object"
+      properties:
+        welcome_sequence: {type: "object"}
+        nurture_sequence: {type: "object"}
+        sales_sequence: {type: "object"}
+        retention_sequence: {type: "object"}
+    constraints:
+      confidence_threshold: 0.85
+
+  automation_workflows:
+    type: "json_array"
+    category: "automation"
+    required: true
+    stage: 4
+    source: "generated"
+    description: "Automated workflow triggers and sequences"
+    schema:
+      type: "array"
+      items:
+        type: "object"
+        properties:
+          name: {type: "string"}
+          trigger: {type: "string"}
+          sequence: {type: "array"}
+          timing: {type: "object"}
+    constraints:
+      min_items: 2
+      max_items: 10
+      confidence_threshold: 0.80
+
+  timing_strategies:
+    type: "json_object"
+    category: "automation"
+    required: true
+    stage: 4
+    source: "generated"
+    description: "Optimal timing strategies for email delivery"
+    schema:
+      type: "object"
+      properties:
+        send_times: {type: "object"}
+        frequency: {type: "object"}
+        seasonal_adjustments: {type: "array"}
+    constraints:
+      confidence_threshold: 0.75
+
+  # Campaign Messaging Variables (Stage 05)
+  ad_copy:
+    type: "json_object"
+    category: "campaigns"
+    required: true
+    stage: 5
+    source: "generated"
+    description: "Advertisement copy for different platforms and formats"
+    schema:
+      type: "object"
+      properties:
+        facebook: {type: "array"}
+        google: {type: "array"}
+        instagram: {type: "array"}
+        linkedin: {type: "array"}
+    constraints:
+      confidence_threshold: 0.85
+
+  video_scripts:
+    type: "json_array"
+    category: "campaigns"
+    required: true
+    stage: 5
+    source: "generated"
+    description: "Video scripts for promotional and educational content"
+    schema:
+      type: "array"
+      items:
+        type: "object"
+        properties:
+          title: {type: "string"}
+          duration: {type: "string"}
+          script: {type: "string"}
+          cta: {type: "string"}
+    constraints:
+      min_items: 2
+      max_items: 8
+      confidence_threshold: 0.80
+
+  press_materials:
+    type: "json_object"
+    category: "campaigns"
+    required: true
+    stage: 5
+    source: "generated"
+    description: "Press release and media kit materials"
+    schema:
+      type: "object"
+      properties:
+        press_release: {type: "string"}
+        media_kit: {type: "object"}
+        fact_sheet: {type: "object"}
+    constraints:
+      confidence_threshold: 0.75
+
+  # Continual Interest Variables (Stage 06)
+  retention_strategies:
+    type: "json_array"
+    category: "retention"
+    required: true
+    stage: 6
+    source: "generated"
+    description: "Customer retention and loyalty strategies"
+    schema:
+      type: "array"
+      items:
+        type: "object"
+        properties:
+          name: {type: "string"}
+          description: {type: "string"}
+          implementation: {type: "string"}
+          metrics: {type: "array"}
+    constraints:
+      min_items: 3
+      max_items: 10
+      confidence_threshold: 0.80
+
+  community_guidelines:
+    type: "json_object"
+    category: "retention"
+    required: true
+    stage: 6
+    source: "generated"
+    description: "Community building and engagement guidelines"
+    schema:
+      type: "object"
+      properties:
+        platform_strategy: {type: "object"}
+        content_calendar: {type: "array"}
+        engagement_rules: {type: "array"}
+    constraints:
+      confidence_threshold: 0.75
+
+  engagement_hooks:
+    type: "json_array"
+    category: "retention"
+    required: true
+    stage: 6
+    source: "generated"
+    description: "Engagement hooks and retention mechanisms"
+    schema:
+      type: "array"
+      items:
+        type: "object"
+        properties:
+          hook_type: {type: "string"}
+          description: {type: "string"}
+          implementation: {type: "string"}
+    constraints:
+      min_items: 5
+      max_items: 15
+      confidence_threshold: 0.80
+
+# Validation Rules
+validation_rules:
+  cross_stage_consistency:
+    - rule: "brand_voice_tone_consistency"
+      description: "Brand voice must be consistent across stages 03-06"
+      stages: [3, 4, 5, 6]
+      severity: "hard"
+    
+    - rule: "persona_alignment"
+      description: "All content must align with defined personas"
+      stages: [2, 3, 4, 5, 6]
+      severity: "hard"
+    
+    - rule: "positioning_consistency"
+      description: "Product positioning must be consistent across all materials"
+      stages: [2, 3, 4, 5, 6]
+      severity: "hard"
+
+  content_quality:
+    - rule: "no_generic_content"
+      description: "Content must be specific and avoid generic language"
+      stages: [1, 2, 3, 4, 5, 6]
+      severity: "soft"
+    
+    - rule: "emotional_drivers"
+      description: "Content must reference emotional drivers for each persona"
+      stages: [3, 4, 5, 6]
+      severity: "hard"
+    
+    - rule: "competitor_policy"
+      description: "Focus on what you DO, not what competitors DON'T do"
+      stages: [2, 3, 4, 5, 6]
+      severity: "soft"
+
+# Data Types
+data_types:
+  string:
+    validation: "^.+$"
+    max_length: 1000
+  
+  text:
+    validation: "^.{10,}$"
+    max_length: 5000
+  
+  email:
+    validation: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+  
+  url:
+    validation: "^https?://[^\\s]+$"
+  
+  integer:
+    validation: "^\\d+$"
+    min_value: 0
+    max_value: 1000000
+  
+  float:
+    validation: "^\\d*\\.?\\d+$"
+    min_value: 0.0
+    max_value: 1000000.0
+  
+  boolean:
+    validation: "^(true|false)$"
+  
+  enum:
+    validation: "must be one of the defined options"
+  
+  json_object:
+    validation: "valid JSON object structure"
+  
+  json_array:
+    validation: "valid JSON array structure"
+
+# Error Messages
+error_messages:
+  required_missing: "Required variable '{variable}' is missing for stage {stage}"
+  type_mismatch: "Variable '{variable}' must be of type {expected_type}, got {actual_type}"
+  constraint_violation: "Variable '{variable}' violates constraint: {constraint}"
+  dependency_missing: "Stage {stage} requires '{dependency}' from previous stages"
+  confidence_low: "Generated content for '{variable}' has confidence {confidence} below threshold {threshold}"
+  validation_failed: "Variable '{variable}' failed validation: {reason}"

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+  <metadata>
+    <name>03_compelling_copy_voice_and_tone</name>
+    <description>Four-step prompt sequence for developing brand voice and tone guidelines based on buyer persona and product positioning</description>
+    <stage>03</stage>
+    <category>compelling_copy</category>
+    <estimated_tokens>4500</estimated_tokens>
+    <output_type>voice_and_tone_guidelines</output_type>
+  </metadata>
+
+  <variables>
+    <required>
+      <variable name="buyer_persona_summary" type="string" description="Complete buyer persona profile with demographics, psychographics, challenges, and emotional drivers" />
+      <variable name="product_positioning_summary" type="string" description="Detailed product positioning including unique features, market differentiation, and brand values" />
+      <variable name="product_name" type="string" description="Name of the product" />
+      <variable name="target_hobbyist_type" type="string" description="Type of enthusiast or hobbyist being targeted (e.g., 'board gamer', 'fitness enthusiast')" />
+      <variable name="hobby_or_interest" type="string" description="The specific hobby or interest (e.g., 'board gaming', 'fitness')" />
+      <variable name="company_name" type="string" description="Name of the company/brand" />
+    </required>
+    <optional>
+      <variable name="brand_personality_traits" type="array" description="Specific personality traits for the brand (e.g., ['friendly', 'knowledgeable', 'passionate'])" />
+      <variable name="communication_style" type="string" description="Preferred communication style (e.g., 'conversational', 'professional', 'casual')" />
+      <variable name="tone_modifiers" type="array" description="Additional tone modifiers (e.g., ['empathetic', 'solution-focused', 'community-oriented'])" />
+    </optional>
+  </variables>
+
+  <validation>
+    <rule field="buyer_persona_summary" condition="min_length" value="500" message="Buyer persona summary must be comprehensive" />
+    <rule field="product_positioning_summary" condition="min_length" value="300" message="Product positioning summary must be detailed" />
+    <rule field="product_name" condition="not_empty" message="Product name is required" />
+    <rule field="target_hobbyist_type" condition="not_empty" message="Target hobbyist type must be specified" />
+    <rule field="hobby_or_interest" condition="not_empty" message="Hobby or interest must be specified" />
+  </validation>
+
+  <prompt_sequence>
+    <step number="1" name="persona_analysis">
+      <system_prompt>
+        You are a world-class marketing analyst with expertise in brand voice development and customer psychology. You have deep experience in creating authentic brand voices that resonate with specific communities and subcultures.
+
+        Your task is to analyze the provided buyer persona and extract key insights that will inform the brand voice and tone strategy.
+      </system_prompt>
+      
+      <user_prompt>
+        I'm going to give you a buyer persona summary. Just read and remember them. Don't explain them to me. I'll give you further instructions after:
+
+        {{ buyer_persona_summary }}
+      </user_prompt>
+    </step>
+
+    <step number="2" name="product_positioning_analysis">
+      <system_prompt>
+        Continue in your role as a marketing analyst. Now you'll receive detailed product positioning information that will complement the persona insights.
+      </system_prompt>
+      
+      <user_prompt>
+        I'm going to show you a detailed Product Positioning Summary of the {{ product_name }}. Just read and remember this information. Don't explain it to me. I'll give you further instructions after:
+
+        {{ product_positioning_summary }}
+      </user_prompt>
+    </step>
+
+    <step number="3" name="voice_template_creation">
+      <system_prompt>
+        Now you will create a customized voice prompt template based on the persona and positioning information you've analyzed. This template will serve as the foundation for all future marketing copy.
+      </system_prompt>
+      
+      <user_prompt>
+        Voice Prompt Template:
+
+        Please craft marketing copy that uses a [tone1], [tone2], and [tone3] tone, echoing the voice of a fellow [hobbyist or enthusiast type]. This voice should reflect a deep understanding of the [hobby or interest] culture, use [hobby-specific] language, and convey genuine excitement about [hobby or interest]. It should also display empathy towards the unique challenges [hobbyist or enthusiast type] face, offering solutions that resonate with their specific needs and aspirations. The copy should engage emotionally, acknowledging the sense of [emotion1], [emotion2], [emotion3], and [emotion4] a dedicated [hobbyist or enthusiast type] seeks. Remember to make it sound like a conversation between friends, highlighting that our brand shares their interests, understands their struggles, and is committed to enhancing their [hobby or interest] experience.
+
+        Fill in the template with the appropriate descriptors as follows:
+
+        [tone1, tone2, tone3]: the tones you want the marketing copy to adopt.
+
+        [hobbyist or enthusiast type]: the type of enthusiast or hobbyist you're targeting.
+
+        [hobby or interest]: the hobby or interest your target audience has.
+
+        [hobby-specific]: specific language related to the hobby or interest.
+
+        [emotion1, emotion2, emotion3, emotion4]: the emotions that your target persona experiences or seeks.
+
+        Remember that the key to successfully using this template is to truly understand the unique culture, language, challenges, and emotions associated with the hobby or interest you're targeting.
+
+        Assume the role of a world-class marketing analyst with meticulous attention to detail. Now, take everything you've learned about the Buyer Persona and the Product Positioning Summary and create a Voice prompt based off of the Voice Prompt Template. Use the exact same structure as the Voice Prompt Template only changing the placeholders.
+      </user_prompt>
+    </step>
+
+    <step number="4" name="voice_guidelines_expansion">
+      <system_prompt>
+        Expand on the voice template to create comprehensive brand voice guidelines that can be used across all marketing materials and communications.
+      </system_prompt>
+      
+      <user_prompt>
+        Based on the voice prompt template you just created, now develop comprehensive brand voice and tone guidelines for {{ company_name }}. Include:
+
+        1. **Core Voice Characteristics**: Define the 3-5 key personality traits that should come through in all communications
+        2. **Tone Variations**: How the voice adapts across different contexts (social media, email, website, ads)
+        3. **Language Guidelines**: Specific vocabulary, phrases, and terminology to use and avoid
+        4. **Emotional Resonance**: How to consistently tap into the target audience's emotional drivers
+        5. **Community Connection**: How to authentically connect with the {{ hobby_or_interest }} community
+        6. **Brand Differentiation**: How this voice sets {{ company_name }} apart from competitors
+
+        Make this practical and actionable for content creators and marketers.
+      </user_prompt>
+    </step>
+
+    <step number="5" name="voice_examples_and_validation">
+      <system_prompt>
+        Provide concrete examples and create validation criteria to ensure consistent application of the brand voice across all touchpoints.
+      </system_prompt>
+      
+      <user_prompt>
+        Create practical examples and validation tools for the {{ company_name }} brand voice:
+
+        1. **Voice Examples**: Write 3 sample pieces of copy (social media post, email subject line, product description) that perfectly embody the brand voice
+        2. **Voice Checklist**: Create a 10-point checklist that content creators can use to validate their copy against the brand voice
+        3. **Common Mistakes**: List 5 common voice/tone mistakes to avoid when writing for {{ target_hobbyist_type }}
+        4. **Competitor Differentiation**: Show how {{ company_name }}'s voice differs from 2-3 competitors in the space
+        5. **Voice Evolution**: Guidelines for how the voice might adapt as the brand grows while maintaining core authenticity
+
+        Ensure all examples are specific to the {{ hobby_or_interest }} community and reflect deep understanding of their culture and needs.
+      </user_prompt>
+    </step>
+  </prompt_sequence>
+
+  <output_schema>
+    <voice_template>
+      <filled_template type="string" description="The completed voice prompt template with all placeholders filled" />
+      <tone_descriptors type="array" description="The three main tone descriptors (tone1, tone2, tone3)" />
+      <target_audience type="string" description="The hobbyist or enthusiast type being targeted" />
+      <hobby_focus type="string" description="The specific hobby or interest" />
+      <emotional_drivers type="array" description="The four key emotions the audience seeks" />
+      <hobby_specific_language type="array" description="Key terminology and phrases specific to the hobby" />
+    </voice_template>
+    
+    <brand_voice_guidelines>
+      <core_characteristics type="array" description="3-5 key personality traits for the brand voice" />
+      <tone_variations type="object" description="How tone adapts across different contexts and channels" />
+      <language_guidelines type="object" description="Vocabulary to use and avoid, preferred phrases and terminology" />
+      <emotional_resonance type="object" description="How to consistently tap into audience emotional drivers" />
+      <community_connection type="object" description="Strategies for authentic community engagement" />
+      <brand_differentiation type="string" description="How this voice sets the brand apart from competitors" />
+    </brand_voice_guidelines>
+    
+    <practical_applications>
+      <voice_examples type="array" description="Sample copy pieces that embody the brand voice" />
+      <validation_checklist type="array" description="10-point checklist for validating copy against brand voice" />
+      <common_mistakes type="array" description="Voice/tone mistakes to avoid" />
+      <competitor_differentiation type="array" description="How brand voice differs from competitors" />
+      <evolution_guidelines type="string" description="How voice can adapt while maintaining authenticity" />
+    </practical_applications>
+    
+    <implementation_notes>
+      <usage_contexts type="array" description="Where and how to apply these voice guidelines" />
+      <training_recommendations type="string" description="How to train team members on the brand voice" />
+      <measurement_criteria type="array" description="How to measure voice consistency and effectiveness" />
+    </implementation_notes>
+  </output_schema>
+</template>

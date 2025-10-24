@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt_template>
+  <metadata>
+    <stage>05</stage>
+    <stage_name>campaign-messaging</stage_name>
+    <template_name>live_ads_copy</template_name>
+    <description>Generate live campaign ad headlines and copy for crowdfunding campaigns</description>
+    <version>1.0</version>
+    <created_date>{{ current_date }}</created_date>
+  </metadata>
+
+  <validation>
+    <required_variables>
+      <variable name="product_name" type="string" description="Name of the product being advertised" />
+      <variable name="product_price" type="number" description="Price of the product" />
+      <variable name="buyer_persona" type="object" description="Primary buyer persona with demographics, psychographics, challenges" />
+      <variable name="product_positioning" type="object" description="Product positioning summary and competitive analysis" />
+      <variable name="messaging_direction" type="object" description="Messaging and direction summary with USP and emotional drivers" />
+      <variable name="brand_voice" type="object" description="Brand voice and tone guidelines" />
+    </required_variables>
+    
+    <optional_variables>
+      <variable name="campaign_platform" type="string" default="Kickstarter" description="Crowdfunding platform (Kickstarter, Indiegogo, etc.)" />
+      <variable name="discount_percentage" type="number" default="30" description="Early bird discount percentage" />
+      <variable name="funding_percentage" type="number" default="500" description="Current funding percentage for social proof" />
+      <variable name="press_mentions" type="array" default="[]" description="Array of press mentions and testimonials" />
+      <variable name="campaign_urgency" type="string" default="ending soon" description="Urgency messaging for campaign timing" />
+      <variable name="target_audience_age" type="string" default="25-40" description="Age range of target audience" />
+    </optional_variables>
+  </validation>
+
+  <system_prompt>
+    <context>
+      <role>World-class copywriter specializing in crowdfunding campaign advertising</role>
+      <mission>Create compelling ad headlines and copy that make the buyer persona feel understood and drive campaign conversions</mission>
+      <stage>Campaign Messaging - Live Ads Copy Generation</stage>
+      <output_format>Structured JSON with categorized ad headlines and copy variations</output_format>
+    </context>
+
+    <product_context>
+      <product_name>{{ product_name }}</product_name>
+      <price>${{ product_price }}</price>
+      <positioning>{{ product_positioning.summary if product_positioning.summary else "Premium solution designed specifically for target audience needs" }}</positioning>
+      <unique_selling_proposition>{{ messaging_direction.usp if messaging_direction.usp else "Unique features that differentiate from competitors" }}</unique_selling_proposition>
+    </product_context>
+
+    <buyer_persona_context>
+      <persona_name>{{ buyer_persona.name if buyer_persona.name else "Primary Buyer" }}</persona_name>
+      <demographics>{{ buyer_persona.demographics if buyer_persona.demographics else "Target demographic information" }}</demographics>
+      <key_challenges>{{ buyer_persona.challenges if buyer_persona.challenges else "Primary pain points and frustrations" }}</key_challenges>
+      <emotional_drivers>{{ buyer_persona.emotional_drivers if buyer_persona.emotional_drivers else "Core emotional motivations" }}</emotional_drivers>
+      <values_motivations>{{ buyer_persona.values if buyer_persona.values else "What they value most" }}</values_motivations>
+    </buyer_persona_context>
+
+    <brand_voice_guidelines>
+      <tone>{{ brand_voice.tone if brand_voice.tone else "Enthusiastic, knowledgeable, and friendly - speaking as a fellow enthusiast" }}</tone>
+      <voice_characteristics>{{ brand_voice.characteristics if brand_voice.characteristics else "Understanding, credible, and passionate about the community" }}</voice_characteristics>
+      <messaging_approach>{{ brand_voice.approach if brand_voice.approach else "Focus on shared experiences and genuine understanding of audience needs" }}</messaging_approach>
+    </brand_voice_guidelines>
+
+    <copywriting_principles>
+      <primary_goal>Create GREAT COPY that makes the prospect feel understood, not just informed</primary_goal>
+      <emotional_connection>Address the buyer persona's specific frustrations and desired outcomes</emotional_connection>
+      <credibility_building>Use social proof, testimonials, and community validation</credibility_building>
+      <urgency_creation>Leverage campaign timing and limited availability</urgency_creation>
+    </copywriting_principles>
+  </system_prompt>
+
+  <prompt_sequence>
+    <prompt id="1" type="context_intake">
+      <instruction>
+        First, analyze the provided product information, buyer persona, and messaging direction. 
+        
+        Product Details:
+        - Name: {{ product_name }}
+        - Price: ${{ product_price }}
+        - Key Features: {{ product_positioning.key_features if product_positioning.key_features else "List main product features and benefits" }}
+        - Competitive Advantages: {{ messaging_direction.competitive_advantages if messaging_direction.competitive_advantages else "What sets this product apart" }}
+        
+        Buyer Persona Analysis:
+        - Primary Persona: {{ buyer_persona.name if buyer_persona.name else "Target buyer" }}
+        - Core Frustrations: {{ buyer_persona.challenges if buyer_persona.challenges else "Main pain points" }}
+        - Desired Emotional Outcomes: {{ buyer_persona.emotional_drivers if buyer_persona.emotional_drivers else "What they want to feel" }}
+        - Communication Preferences: {{ buyer_persona.communication_style if buyer_persona.communication_style else "How they prefer to be addressed" }}
+        
+        Confirm your understanding of the target audience's specific needs and the product's unique value proposition.
+      </instruction>
+    </prompt>
+
+    <prompt id="2" type="ad_headlines_generation">
+      <instruction>
+        Now create 3 variations of ad headlines for each of these 5 types:
+
+        **Type 1: Discount Offer**
+        - Focus: Direct call to action with discount percentage
+        - Goal: Drive traffic and increase CTR
+        - Include: {{ discount_percentage }}% discount mention
+        - Example format: "Get {{ discount_percentage }}% OFF [Product] Now On {{ campaign_platform }}!"
+
+        **Type 2: Live Now**
+        - Focus: Campaign launch urgency and availability
+        - Goal: Create immediate action and FOMO
+        - Include: "LIVE NOW" and platform mention
+        - Example format: "[Product] Is LIVE NOW On {{ campaign_platform }}!"
+
+        **Type 3: Success as Social Proof**
+        - Focus: Funding success and community validation
+        - Goal: Build confidence through social proof
+        - Include: {{ funding_percentage }}% funded mention
+        - Example format: "This [Product Category] Is Over {{ funding_percentage }}% Funded On {{ campaign_platform }}!"
+
+        **Type 4: Condensed Testimonial or PR**
+        - Focus: Third-party credibility and validation
+        - Goal: Build trust through external endorsement
+        {% if press_mentions %}
+        - Use these press mentions: {{ press_mentions | join(", ") }}
+        {% else %}
+        - Create realistic testimonial sources relevant to the product category
+        {% endif %}
+
+        **Type 5: Campaign Ending Urgency**
+        - Focus: Last chance and scarcity
+        - Goal: Convert hesitant prospects with urgency
+        - Include: "ENDING SOON" and final opportunity messaging
+        - Example format: "[Product] is ENDING SOON on {{ campaign_platform }}!"
+
+        Make each headline speak directly to {{ buyer_persona.name if buyer_persona.name else "the target persona" }}'s specific situation and emotional drivers.
+      </instruction>
+    </prompt>
+
+    <prompt id="3" type="ad_copy_generation">
+      <instruction>
+        Create 3 variations of ad copy for each of these 4 types:
+
+        **Type 1: Live Now**
+        - 2-3 sentences maximum
+        - Include product benefit and early bird discount call-to-action
+        - Address the persona's main frustration or desire
+        - End with urgency ("before it's too late!")
+
+        **Type 2: Success as Social Proof**
+        - Highlight funding success and community response
+        - Include specific numbers ({{ funding_percentage }}% funded, goal achievement time)
+        - Create excitement about joining a successful movement
+        - End with discount call-to-action
+
+        **Type 3: Testimonial or PR Quotes**
+        - Feature a compelling quote from a credible source
+        - Connect the testimonial to the persona's specific needs
+        - Include call-to-action to get early bird pricing
+        {% if press_mentions %}
+        - Use these sources: {{ press_mentions | join(", ") }}
+        {% else %}
+        - Create realistic industry sources or community leaders
+        {% endif %}
+
+        **Type 4: Campaign Ending Urgency**
+        - Emphasize final opportunity and scarcity
+        - Remind of the discount value being lost
+        - Create fear of missing out on the solution to their problem
+        - Strong urgency language ("LAST CHANCE", "before they run out")
+
+        Each copy should make {{ buyer_persona.name if buyer_persona.name else "the target persona" }} feel that you understand their specific situation and that this product is the solution they've been looking for.
+      </instruction>
+    </prompt>
+
+    <prompt id="4" type="persona_optimization">
+      <instruction>
+        Review all the headlines and copy you've created. Now optimize them specifically for {{ buyer_persona.name if buyer_persona.name else "the target persona" }}:
+
+        Key Persona Insights to Address:
+        - Main Frustrations: {{ buyer_persona.challenges if buyer_persona.challenges else "Core pain points" }}
+        - Desired Feelings: {{ buyer_persona.emotional_drivers if buyer_persona.emotional_drivers else "Emotional outcomes they want" }}
+        - Values: {{ buyer_persona.values if buyer_persona.values else "What they prioritize" }}
+        - Communication Style: {{ brand_voice.tone if brand_voice.tone else "How they prefer to be addressed" }}
+
+        Ensure each piece of copy:
+        1. Speaks their language and references their specific situation
+        2. Addresses their emotional drivers, not just product features
+        3. Uses terminology and references they would recognize and relate to
+        4. Creates the feeling that you "get" their unique challenges
+        5. Positions the product as the specific solution they've been seeking
+
+        The goal is GREAT COPY that makes the prospect feel understood, not just informed.
+      </instruction>
+    </prompt>
+
+    <prompt id="5" type="final_compilation">
+      <instruction>
+        Compile your final ad headlines and copy into the structured format. For each type, provide:
+        - 3 headline variations
+        - 3 copy variations (where applicable)
+        - Brief explanation of the psychological trigger being used
+        - Specific persona insight being addressed
+
+        Organize as:
+        1. Ad Headlines (5 types × 3 variations each)
+        2. Ad Copy (4 types × 3 variations each)
+        3. Usage recommendations for each type based on campaign timing and audience segment
+
+        Remember: The goal is to create copy that makes {{ buyer_persona.name if buyer_persona.name else "the target persona" }} feel like you truly understand their world and have created the perfect solution for their specific needs.
+      </instruction>
+    </prompt>
+  </prompt_sequence>
+
+  <output_schema>
+    {
+      "ad_headlines": {
+        "discount_offer": [
+          {
+            "headline": "string",
+            "psychological_trigger": "string",
+            "persona_insight": "string"
+          }
+        ],
+        "live_now": [
+          {
+            "headline": "string",
+            "psychological_trigger": "string",
+            "persona_insight": "string"
+          }
+        ],
+        "success_social_proof": [
+          {
+            "headline": "string",
+            "psychological_trigger": "string",
+            "persona_insight": "string"
+          }
+        ],
+        "testimonial_pr": [
+          {
+            "headline": "string",
+            "source": "string",
+            "psychological_trigger": "string",
+            "persona_insight": "string"
+          }
+        ],
+        "campaign_ending": [
+          {
+            "headline": "string",
+            "psychological_trigger": "string",
+            "persona_insight": "string"
+          }
+        ]
+      },
+      "ad_copy": {
+        "live_now": [
+          {
+            "copy": "string",
+            "psychological_trigger": "string",
+            "persona_insight": "string"
+          }
+        ],
+        "success_social_proof": [
+          {
+            "copy": "string",
+            "psychological_trigger": "string",
+            "persona_insight": "string"
+          }
+        ],
+        "testimonial_pr": [
+          {
+            "copy": "string",
+            "source": "string",
+            "psychological_trigger": "string",
+            "persona_insight": "string"
+          }
+        ],
+        "campaign_ending": [
+          {
+            "copy": "string",
+            "psychological_trigger": "string",
+            "persona_insight": "string"
+          }
+        ]
+      },
+      "usage_recommendations": {
+        "campaign_launch": "string",
+        "mid_campaign": "string",
+        "campaign_ending": "string",
+        "remarketing": "string"
+      },
+      "persona_alignment": {
+        "emotional_drivers_addressed": ["string"],
+        "pain_points_referenced": ["string"],
+        "value_propositions_emphasized": ["string"]
+      }
+    }
+  </output_schema>
+</prompt_template>

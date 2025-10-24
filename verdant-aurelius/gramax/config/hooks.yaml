@@ -1,0 +1,321 @@
+# Gramax Git Hooks Configuration
+# Automated content processing and validation for the Aurelius Codex
+
+hooks:
+  # Pre-commit hooks - validation before content is committed
+  pre_commit:
+    - name: "validate_frontmatter"
+      description: "Validate YAML frontmatter in all markdown files"
+      script: |
+        #!/bin/bash
+        echo "🔍 Validating frontmatter..."
+        
+        # Find all markdown files in staged changes
+        staged_files=$(git diff --cached --name-only --diff-filter=ACM | grep '\.md$')
+        
+        if [ -z "$staged_files" ]; then
+          echo "✅ No markdown files to validate"
+          exit 0
+        fi
+        
+        validation_errors=0
+        
+        for file in $staged_files; do
+          if [ -f "$file" ]; then
+            # Check if file has frontmatter
+            if head -n 1 "$file" | grep -q "^---$"; then
+              # Extract frontmatter and validate YAML
+              sed -n '2,/^---$/p' "$file" | head -n -1 | python3 -c "
+        import sys
+        import yaml
+        try:
+            yaml.safe_load(sys.stdin.read())
+            print('✅ Valid frontmatter: $file')
+        except yaml.YAMLError as e:
+            print('❌ Invalid frontmatter in $file: ' + str(e))
+            sys.exit(1)
+        "
+              if [ $? -ne 0 ]; then
+                validation_errors=$((validation_errors + 1))
+              fi
+            else
+              echo "⚠️  No frontmatter found in: $file"
+            fi
+          fi
+        done
+        
+        if [ $validation_errors -gt 0 ]; then
+          echo "❌ Frontmatter validation failed for $validation_errors files"
+          exit 1
+        fi
+        
+        echo "✅ All frontmatter validation passed"
+      enabled: true
+
+    - name: "validate_stage_structure"
+      description: "Ensure proper stage directory structure"
+      script: |
+        #!/bin/bash
+        echo "🏗️  Validating stage structure..."
+        
+        # Define expected stage directories
+        expected_stages=("00-foundation" "01-market-understanding" "02-product-detailing" "03-compelling-copy" "04-email-strategy" "05-campaign-messaging" "06-continual-interest")
+        
+        # Check if any stage directories are being modified
+        staged_dirs=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^[0-9]{2}-' | cut -d'/' -f1 | sort -u)
+        
+        if [ -z "$staged_dirs" ]; then
+          echo "✅ No stage directories modified"
+          exit 0
+        fi
+        
+        for dir in $staged_dirs; do
+          if [[ ! " ${expected_stages[@]} " =~ " ${dir} " ]]; then
+            echo "❌ Invalid stage directory: $dir"
+            echo "   Expected one of: ${expected_stages[*]}"
+            exit 1
+          fi
+        done
+        
+        echo "✅ Stage structure validation passed"
+      enabled: true
+
+    - name: "check_content_quality"
+      description: "Basic content quality checks"
+      script: |
+        #!/bin/bash
+        echo "📝 Checking content quality..."
+        
+        staged_md_files=$(git diff --cached --name-only --diff-filter=ACM | grep '\.md$')
+        
+        if [ -z "$staged_md_files" ]; then
+          echo "✅ No markdown files to check"
+          exit 0
+        fi
+        
+        quality_issues=0
+        
+        for file in $staged_md_files; do
+          if [ -f "$file" ]; then
+            # Check for minimum content length (excluding frontmatter)
+            content_lines=$(sed '/^---$/,/^---$/d' "$file" | wc -l)
+            if [ "$content_lines" -lt 10 ]; then
+              echo "⚠️  Short content in: $file ($content_lines lines)"
+            fi
+            
+            # Check for TODO markers
+            if grep -q "TODO\|FIXME\|XXX" "$file"; then
+              echo "⚠️  TODO markers found in: $file"
+              quality_issues=$((quality_issues + 1))
+            fi
+            
+            # Check for placeholder text
+            if grep -qi "lorem ipsum\|placeholder\|example content" "$file"; then
+              echo "⚠️  Placeholder content found in: $file"
+              quality_issues=$((quality_issues + 1))
+            fi
+          fi
+        done
+        
+        if [ $quality_issues -gt 0 ]; then
+          echo "⚠️  Found $quality_issues quality issues (warnings only)"
+        fi
+        
+        echo "✅ Content quality check completed"
+      enabled: true
+
+  # Post-commit hooks - actions after successful commit
+  post_commit:
+    - name: "update_metadata"
+      description: "Update generation metadata and timestamps"
+      script: |
+        #!/bin/bash
+        echo "📊 Updating metadata..."
+        
+        # Get commit info
+        commit_hash=$(git rev-parse HEAD)
+        commit_date=$(git log -1 --format="%Y-%m-%dT%H:%M:%SZ")
+        commit_message=$(git log -1 --format="%s")
+        
+        # Update metadata file
+        metadata_file="_meta/generation-metadata.json"
+        
+        if [ ! -f "$metadata_file" ]; then
+          mkdir -p "_meta"
+          echo '{"commits": []}' > "$metadata_file"
+        fi
+        
+        # Add commit info to metadata
+        python3 -c "
+        import json
+        import sys
+        
+        try:
+            with open('$metadata_file', 'r') as f:
+                data = json.load(f)
+        except:
+            data = {'commits': []}
+        
+        commit_info = {
+            'hash': '$commit_hash',
+            'date': '$commit_date',
+            'message': '$commit_message',
+            'files_changed': $(git diff-tree --no-commit-id --name-only -r HEAD | wc -l)
+        }
+        
+        data['commits'].insert(0, commit_info)
+        data['commits'] = data['commits'][:50]  # Keep last 50 commits
+        data['last_updated'] = '$commit_date'
+        
+        with open('$metadata_file', 'w') as f:
+            json.dump(data, f, indent=2)
+        
+        print('✅ Metadata updated')
+        "
+      enabled: true
+
+    - name: "trigger_gramax_sync"
+      description: "Trigger Gramax portal synchronization"
+      script: |
+        #!/bin/bash
+        echo "🔄 Triggering Gramax sync..."
+        
+        # Check if Gramax webhook URL is configured
+        webhook_url="${GRAMAX_WEBHOOK_URL:-}"
+        
+        if [ -n "$webhook_url" ]; then
+          # Send webhook notification
+          curl -X POST "$webhook_url" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"event\": \"content_updated\",
+              \"repository\": \"$(git config --get remote.origin.url)\",
+              \"commit\": \"$(git rev-parse HEAD)\",
+              \"branch\": \"$(git branch --show-current)\",
+              \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"
+            }" \
+            --silent --output /dev/null
+          
+          if [ $? -eq 0 ]; then
+            echo "✅ Gramax sync triggered"
+          else
+            echo "⚠️  Failed to trigger Gramax sync"
+          fi
+        else
+          echo "ℹ️  No Gramax webhook configured (set GRAMAX_WEBHOOK_URL)"
+        fi
+      enabled: false  # Enable when webhook is configured
+
+  # Pre-push hooks - validation before pushing to remote
+  pre_push:
+    - name: "validate_complete_stages"
+      description: "Ensure pushed stages are complete and validated"
+      script: |
+        #!/bin/bash
+        echo "🎯 Validating complete stages..."
+        
+        # Get list of commits being pushed
+        while read local_ref local_sha remote_ref remote_sha; do
+          if [ "$local_sha" != "0000000000000000000000000000000000000000" ]; then
+            # Check if any stage directories are being pushed
+            changed_files=$(git diff --name-only "$remote_sha".."$local_sha" 2>/dev/null || git diff --name-only "$local_sha")
+            stage_files=$(echo "$changed_files" | grep -E '^[0-9]{2}-' || true)
+            
+            if [ -n "$stage_files" ]; then
+              echo "📋 Validating modified stages..."
+              
+              # Extract stage numbers
+              stages=$(echo "$stage_files" | cut -d'/' -f1 | sort -u)
+              
+              for stage in $stages; do
+                stage_num=$(echo "$stage" | cut -d'-' -f1)
+                
+                # Check for required files in each stage
+                required_files=("README.md")
+                
+                case "$stage_num" in
+                  "00") required_files+=("brand-dna.md" "market-research.md") ;;
+                  "01") required_files+=("buyer-personas.md" "competitor-analysis.md") ;;
+                  "02") required_files+=("feature-matrix.md" "positioning.md") ;;
+                  "03") required_files+=("voice-tone.md" "messaging-pillars.md") ;;
+                  "04") required_files+=("email-sequences.md") ;;
+                  "05") required_files+=("campaign-messaging.md") ;;
+                  "06") required_files+=("retention-strategy.md") ;;
+                esac
+                
+                missing_files=()
+                for required_file in "${required_files[@]}"; do
+                  if [ ! -f "$stage/$required_file" ]; then
+                    missing_files+=("$required_file")
+                  fi
+                done
+                
+                if [ ${#missing_files[@]} -gt 0 ]; then
+                  echo "❌ Stage $stage is incomplete. Missing files:"
+                  printf '   - %s\n' "${missing_files[@]}"
+                  exit 1
+                fi
+                
+                echo "✅ Stage $stage validation passed"
+              done
+            fi
+          fi
+        done
+        
+        echo "✅ All stage validations passed"
+      enabled: true
+
+# Hook execution configuration
+execution:
+  # Timeout for each hook (seconds)
+  timeout: 30
+  
+  # Whether to stop on first failure
+  fail_fast: true
+  
+  # Environment variables available to hooks
+  environment:
+    PYTHONPATH: "${PWD}/core:${PWD}"
+    NODE_PATH: "${PWD}/node_modules"
+  
+  # Logging configuration
+  logging:
+    level: "INFO"
+    file: ".git/hooks/hook-execution.log"
+    max_size: "10MB"
+    backup_count: 5
+
+# Notification configuration
+notifications:
+  # Slack webhook for hook failures
+  slack:
+    webhook_url: "${SLACK_WEBHOOK_URL:-}"
+    channel: "#aurelius-codex"
+    enabled: false
+  
+  # Email notifications
+  email:
+    smtp_server: "${SMTP_SERVER:-}"
+    from_address: "${FROM_EMAIL:-}"
+    to_addresses: ["${NOTIFICATION_EMAIL:-}"]
+    enabled: false
+
+# Integration with external tools
+integrations:
+  # Gramax portal
+  gramax:
+    webhook_url: "${GRAMAX_WEBHOOK_URL:-}"
+    api_key: "${GRAMAX_API_KEY:-}"
+    catalog_id: "aurelius-codex"
+  
+  # Content validation service
+  validation_service:
+    endpoint: "${VALIDATION_SERVICE_URL:-}"
+    api_key: "${VALIDATION_API_KEY:-}"
+    enabled: false
+  
+  # Analytics tracking
+  analytics:
+    endpoint: "${ANALYTICS_ENDPOINT:-}"
+    project_id: "aurelius-codex"
+    enabled: false

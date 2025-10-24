@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sequence_prompts>
+    <context>
+        <stage>03-compelling-copy</stage>
+        <focus>voice_and_tone_development</focus>
+        <output_format>structured_json</output_format>
+        <brand_voice_foundation>true</brand_voice_foundation>
+    </context>
+
+    <prompt_sequence>
+        <prompt id="1" type="persona_intake">
+            <instruction>
+                I'm going to give you buyer persona summaries. Read and remember them. 
+                Don't explain them to me. I'll give you further instructions after.
+                
+                {% for persona in buyer_personas %}
+                BUYER PERSONA: {{ persona.name }}
+                
+                Demographics:
+                {{ persona.demographics }}
+                
+                Psychographics:
+                {{ persona.psychographics }}
+                
+                Main Challenges:
+                {% for challenge in persona.challenges %}
+                - {{ challenge.description }}
+                  Frustration Quote: "{{ challenge.frustration_quote }}"
+                {% endfor %}
+                
+                Values and Motivations:
+                {{ persona.values_and_motivations }}
+                
+                Key Emotional Drivers:
+                {% for driver in persona.emotional_drivers %}
+                - {{ driver }}
+                {% endfor %}
+                
+                Things They DON'T Want:
+                {% for avoidance in persona.avoidance_factors %}
+                - {{ avoidance.description }}
+                  Quote: "{{ avoidance.quote }}"
+                {% endfor %}
+                
+                Ideal Scenario Impact:
+                {{ persona.ideal_scenario_impact }}
+                
+                ---
+                {% endfor %}
+                
+                PRODUCT CONTEXT:
+                - Product Name: {{ product_name }}
+                - Description: {{ product_description }}
+                - Unique Selling Proposition: {{ unique_selling_proposition }}
+                - Key Benefits: {{ key_benefits | join(', ') }}
+                - Brand Personality: {{ brand_personality | default('Professional yet approachable') }}
+            </instruction>
+            <purpose>Persona and product context absorption</purpose>
+        </prompt>
+
+        <prompt id="2" type="voice_foundation" depends_on="1">
+            <role>Brand voice strategist</role>
+            <instruction>
+                Based on these buyer personas and our product {{ product_name }}, develop a comprehensive brand voice strategy.
+                
+                Define our brand voice across these dimensions:
+                
+                1. PERSONALITY TRAITS: What human characteristics should our brand embody?
+                2. TONE SPECTRUM: How should we sound in different situations (excited, educational, supportive, etc.)?
+                3. LANGUAGE STYLE: Formal vs casual, technical vs simple, etc.
+                4. EMOTIONAL RESONANCE: What emotions should our voice evoke?
+                5. COMMUNICATION PRINCIPLES: What are our do's and don'ts?
+                
+                Ensure the voice resonates with all personas while maintaining consistency.
+            </instruction>
+            <output_format>Comprehensive brand voice guide</output_format>
+        </prompt>
+
+        <prompt id="3" type="messaging_pillars" depends_on="2">
+            <instruction>
+                Create 5-7 core messaging pillars that will guide all our communications for {{ product_name }}.
+                
+                Each pillar should:
+                - Address key emotional drivers from our personas
+                - Reinforce our unique selling proposition
+                - Be memorable and distinctive
+                - Work across all marketing channels
+                
+                For each pillar, provide:
+                - The core message
+                - Why it matters to our personas
+                - How to express it in our brand voice
+                - Example applications
+            </instruction>
+            <focus>Strategic messaging foundation</focus>
+        </prompt>
+
+        <prompt id="4" type="tone_variations" depends_on="3">
+            <instruction>
+                Develop specific tone variations for different marketing contexts:
+                
+                1. CROWDFUNDING CAMPAIGN: Exciting, urgent, community-building
+                2. EMAIL MARKETING: Personal, helpful, relationship-building
+                3. SOCIAL MEDIA: Engaging, shareable, conversational
+                4. PRODUCT DESCRIPTIONS: Informative, benefit-focused, persuasive
+                5. CUSTOMER SUPPORT: Empathetic, solution-oriented, reassuring
+                6. PRESS/MEDIA: Professional, newsworthy, credible
+                
+                For each context, provide:
+                - Tone description
+                - Key phrases to use/avoid
+                - Example sentences
+                - Emotional goals
+            </instruction>
+            <purpose>Context-specific voice application</purpose>
+        </prompt>
+
+        <prompt id="5" type="persona_specific_messaging" depends_on="4">
+            <instruction>
+                Create persona-specific messaging approaches for each buyer persona:
+                
+                {% for persona in buyer_personas %}
+                FOR {{ persona.name.upper() }}:
+                - What specific language resonates with them?
+                - What emotional triggers should we emphasize?
+                - What pain points should we address first?
+                - What benefits should we highlight?
+                - What tone adjustments are needed?
+                
+                {% endfor %}
+                
+                Ensure each approach maintains our core brand voice while adapting to persona preferences.
+            </instruction>
+            <output_format>Persona-specific messaging guide</output_format>
+        </prompt>
+
+        <prompt id="6" type="voice_examples" depends_on="5">
+            <instruction>
+                Create concrete examples of our brand voice in action:
+                
+                1. HEADLINES: 10 headline examples that embody our voice
+                2. SUBJECT LINES: 10 email subject lines in our tone
+                3. SOCIAL POSTS: 5 social media posts showing voice consistency
+                4. PRODUCT BENEFITS: Rewrite key benefits in our brand voice
+                5. CALL-TO-ACTIONS: 10 CTAs that match our personality
+                6. OBJECTION HANDLING: How we address common concerns in our voice
+                
+                Each example should demonstrate our voice principles in practice.
+            </instruction>
+            <purpose>Practical voice application examples</purpose>
+        </prompt>
+
+        <prompt id="7" type="voice_guidelines" depends_on="6">
+            <instruction>
+                Create a comprehensive brand voice and tone guide that includes:
+                
+                1. VOICE OVERVIEW: Our brand personality summary
+                2. TONE SPECTRUM: When and how to adjust tone
+                3. MESSAGING PILLARS: Core messages to reinforce
+                4. PERSONA ADAPTATIONS: How to speak to each audience
+                5. DO'S AND DON'TS: Clear guidelines for consistency
+                6. EXAMPLES LIBRARY: Reference examples for different contexts
+                7. VOICE CHECKLIST: Quick reference for content creators
+                
+                This should be a practical reference document for anyone creating content for {{ product_name }}.
+            </instruction>
+            <output_format>Complete brand voice and tone guide</output_format>
+            <intended_use>Content creation reference and team alignment</intended_use>
+        </prompt>
+    </prompt_sequence>
+
+    <validation_rules>
+        <required_variables>
+            <variable>buyer_personas</variable>
+            <variable>product_name</variable>
+            <variable>product_description</variable>
+            <variable>unique_selling_proposition</variable>
+        </required_variables>
+        <optional_variables>
+            <variable>key_benefits</variable>
+            <variable>brand_personality</variable>
+        </optional_variables>
+    </validation_rules>
+
+    <output_schema>
+        <voice_and_tone>
+            <brand_voice>
+                <personality_traits>array</personality_traits>
+                <tone_spectrum>object</tone_spectrum>
+                <language_style>object</language_style>
+                <emotional_resonance>array</emotional_resonance>
+                <communication_principles>object</communication_principles>
+            </brand_voice>
+            <messaging_pillars>array</messaging_pillars>
+            <tone_variations>object</tone_variations>
+            <persona_specific_messaging>object</persona_specific_messaging>
+            <voice_examples>object</voice_examples>
+            <voice_guidelines>string</voice_guidelines>
+        </voice_and_tone>
+    </output_schema>
+</sequence_prompts>

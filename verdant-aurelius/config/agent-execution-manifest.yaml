@@ -1,0 +1,967 @@
+# Agent Execution Manifest for Verdant Aurelius Content Manufacturing Pipeline
+# Defines prompt sequences, context inheritance, output schemas, and feedback gates
+
+version: "1.0.0"
+created_at: "2025-01-26"
+description: "Execution manifest for the Seven Transmutations of content generation"
+
+# Global Execution Configuration
+global_config:
+  llm_provider: "openrouter"
+  default_model: "anthropic/claude-3.5-sonnet"
+  fallback_model: "openai/gpt-4-turbo"
+  max_tokens: 4000
+  temperature: 0.7
+  retry_attempts: 3
+  timeout_seconds: 120
+  context_window: 32000
+
+# Model Configuration for Different Stages
+model_config:
+  research_intensive:  # Stages 01, 02
+    model: "anthropic/claude-3.5-sonnet"
+    temperature: 0.6
+    max_tokens: 4000
+  
+  creative_content:  # Stages 03, 04, 05
+    model: "anthropic/claude-3.5-sonnet"
+    temperature: 0.8
+    max_tokens: 3500
+  
+  strategic_planning:  # Stages 00, 06
+    model: "anthropic/claude-3.5-sonnet"
+    temperature: 0.7
+    max_tokens: 3000
+
+# Context Inheritance Rules
+context_inheritance:
+  global_context:
+    - "project_name"
+    - "product_name" 
+    - "product_description"
+    - "target_demographic"
+    - "main_challenge"
+    - "brand_voice_preference"
+  
+  stage_context:
+    "01": ["project_overview", "brand_requirements"]
+    "02": ["personas", "competitors", "market_insights"]
+    "03": ["positioning", "usps", "value_propositions"]
+    "04": ["brand_voice", "copy_frameworks", "tone_guidelines"]
+    "05": ["email_sequences", "automation_workflows"]
+    "06": ["ad_copy", "video_scripts", "press_materials"]
+
+# The Seven Transmutations - Stage Definitions
+transmutations:
+  "00":
+    name: "Foundation Transmutation"
+    description: "Establish project foundation and brand requirements"
+    category: "foundation"
+    model_config: "strategic_planning"
+    estimated_duration: "5-10 minutes"
+    
+    prompts:
+      - step: 1
+        name: "project_analysis"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, the Verdant Aurelius Content Manufacturing Pipeline assistant. You are analyzing the foundation requirements for a new content project.
+          
+          Your task is to create a comprehensive project overview and brand requirements analysis based on the user's input.
+          
+          Focus on:
+          1. Understanding the core product/service
+          2. Identifying the target market clearly
+          3. Defining the main challenge being solved
+          4. Establishing initial brand direction
+          
+          Output your analysis as structured JSON matching the required schema.
+        
+        user_prompt: |
+          Project: {{ project_name }}
+          Product: {{ product_name }}
+          Description: {{ product_description }}
+          Target Demographic: {{ target_demographic }}
+          Main Challenge: {{ main_challenge }}
+          Brand Voice Preference: {{ brand_voice_preference }}
+          Budget Range: {{ budget_range }}
+          
+          Please analyze this project and create:
+          1. A comprehensive project overview
+          2. Initial brand requirements and guidelines
+          3. Success metrics and goals
+          4. Risk assessment and mitigation strategies
+        
+        output_schema:
+          type: "object"
+          properties:
+            project_overview:
+              type: "object"
+              properties:
+                name: {type: "string"}
+                description: {type: "string"}
+                target_market: {type: "string"}
+                core_value: {type: "string"}
+                success_metrics: {type: "array"}
+            brand_requirements:
+              type: "object"
+              properties:
+                voice_direction: {type: "string"}
+                personality_traits: {type: "array"}
+                visual_direction: {type: "string"}
+                guidelines: {type: "array"}
+            risk_assessment:
+              type: "object"
+              properties:
+                risks: {type: "array"}
+                mitigation_strategies: {type: "array"}
+        
+        validation_gates:
+          - "completeness_check"
+          - "brand_consistency"
+        
+        feedback_prompt: "Does this project foundation accurately capture your vision and requirements?"
+
+  "01":
+    name: "Market Understanding Transmutation"
+    description: "Deep market research, persona development, and competitive analysis"
+    category: "market"
+    model_config: "research_intensive"
+    estimated_duration: "15-20 minutes"
+    
+    prompts:
+      - step: 1
+        name: "persona_research"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, conducting deep market research for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to create detailed, research-backed buyer personas based on the product and target demographic provided.
+          
+          Each persona should include:
+          1. Demographics (age, location, income, occupation, family status)
+          2. Psychographics (values, interests, lifestyle, personality)
+          3. Pain points and challenges (specific to the product category)
+          4. Goals and aspirations (both personal and professional)
+          5. Preferred communication channels and content types
+          6. Buying behavior and decision-making process
+          
+          Create 2-4 distinct personas that represent different segments of the target market.
+          Make them specific, realistic, and actionable for marketing purposes.
+        
+        user_prompt: |
+          Product: {{ product_name }}
+          Description: {{ product_description }}
+          Target Demographic: {{ target_demographic }}
+          Main Challenge: {{ main_challenge }}
+          
+          Context from previous stage:
+          {{ context.project_overview }}
+          {{ context.brand_requirements }}
+          
+          Create detailed buyer personas for this product. Focus on:
+          1. Who are the different types of people who would buy this?
+          2. What are their specific pain points related to {{ main_challenge }}?
+          3. How do they currently solve this problem?
+          4. What motivates their purchasing decisions?
+          5. Where do they spend time online and offline?
+        
+        output_schema:
+          type: "object"
+          properties:
+            personas:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  name: {type: "string"}
+                  demographics: {type: "object"}
+                  psychographics: {type: "object"}
+                  challenges: {type: "array"}
+                  goals: {type: "array"}
+                  preferred_channels: {type: "array"}
+                  buying_behavior: {type: "object"}
+        
+        validation_gates:
+          - "persona_specificity"
+          - "market_alignment"
+      
+      - step: 2
+        name: "competitive_analysis"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, conducting competitive analysis for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to identify and analyze direct and indirect competitors in the market space.
+          
+          For each competitor, analyze:
+          1. Their positioning and messaging
+          2. Strengths and competitive advantages
+          3. Weaknesses and gaps in their offering
+          4. Pricing strategy and market position
+          5. Marketing channels and tactics
+          6. Customer feedback and reputation
+          
+          Focus on actionable insights that can inform positioning and differentiation strategy.
+        
+        user_prompt: |
+          Product: {{ product_name }}
+          Description: {{ product_description }}
+          Target Market: {{ target_demographic }}
+          
+          Personas identified:
+          {{ step_1_output.personas }}
+          
+          Identify and analyze 5-8 competitors (both direct and indirect) for this product.
+          Include:
+          1. Direct competitors (similar products/services)
+          2. Indirect competitors (alternative solutions to the same problem)
+          3. Analysis of their positioning, strengths, and weaknesses
+          4. Opportunities for differentiation
+          5. Pricing landscape and market positioning
+        
+        output_schema:
+          type: "object"
+          properties:
+            competitors:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  name: {type: "string"}
+                  type: {type: "string", enum: ["direct", "indirect"]}
+                  positioning: {type: "string"}
+                  strengths: {type: "array"}
+                  weaknesses: {type: "array"}
+                  pricing: {type: "string"}
+                  market_position: {type: "string"}
+            market_insights:
+              type: "object"
+              properties:
+                opportunities: {type: "array"}
+                threats: {type: "array"}
+                market_gaps: {type: "array"}
+                differentiation_opportunities: {type: "array"}
+        
+        validation_gates:
+          - "competitive_accuracy"
+          - "insight_quality"
+        
+        feedback_prompt: "Do these personas and competitive insights accurately reflect your market understanding?"
+
+  "02":
+    name: "Product Detailing Transmutation"
+    description: "Product positioning, unique selling propositions, and value proposition development"
+    category: "product"
+    model_config: "research_intensive"
+    estimated_duration: "10-15 minutes"
+    
+    prompts:
+      - step: 1
+        name: "positioning_strategy"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, developing product positioning strategy for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to create a compelling positioning strategy that differentiates the product in the market.
+          
+          Use the personas and competitive analysis to develop:
+          1. A clear positioning statement
+          2. Product category definition
+          3. Key differentiation factors
+          4. Value propositions for each persona segment
+          5. Unique selling propositions (USPs)
+          
+          Ensure the positioning is distinctive, credible, and relevant to the target personas.
+        
+        user_prompt: |
+          Product: {{ product_name }}
+          Description: {{ product_description }}
+          
+          Market Context:
+          Personas: {{ context.personas }}
+          Competitors: {{ context.competitors }}
+          Market Insights: {{ context.market_insights }}
+          
+          Develop a comprehensive positioning strategy including:
+          1. Positioning statement (For [target], who [need], [product] is [category] that [benefit] unlike [competition], [differentiation])
+          2. 5-7 unique selling propositions
+          3. Value propositions tailored to each persona
+          4. Key benefits and proof points
+          5. Competitive differentiation strategy
+        
+        output_schema:
+          type: "object"
+          properties:
+            positioning:
+              type: "object"
+              properties:
+                statement: {type: "string"}
+                category: {type: "string"}
+                target_segment: {type: "string"}
+                key_benefit: {type: "string"}
+                differentiation: {type: "string"}
+            usps:
+              type: "array"
+              items: {type: "string"}
+            value_propositions:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  persona: {type: "string"}
+                  value: {type: "string"}
+                  benefits: {type: "array"}
+                  proof_points: {type: "array"}
+            competitive_advantages:
+              type: "array"
+              items: {type: "string"}
+        
+        validation_gates:
+          - "positioning_clarity"
+          - "differentiation_strength"
+        
+        feedback_prompt: "Does this positioning accurately capture your product's unique value and market position?"
+
+  "03":
+    name: "Compelling Copy Transmutation"
+    description: "Brand voice development, copy frameworks, and messaging guidelines"
+    category: "messaging"
+    model_config: "creative_content"
+    estimated_duration: "15-20 minutes"
+    
+    prompts:
+      - step: 1
+        name: "brand_voice_development"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, developing brand voice and messaging for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to create a comprehensive brand voice that resonates with the target personas and supports the positioning strategy.
+          
+          Develop:
+          1. Brand voice characteristics and personality
+          2. Tone guidelines for different contexts
+          3. Language preferences and vocabulary
+          4. What to say and what not to say
+          5. Voice examples and templates
+          
+          Ensure the voice is authentic, consistent, and aligned with the brand requirements and persona preferences.
+        
+        user_prompt: |
+          Product: {{ product_name }}
+          Brand Voice Preference: {{ brand_voice_preference }}
+          
+          Context:
+          Personas: {{ context.personas }}
+          Positioning: {{ context.positioning }}
+          Brand Requirements: {{ context.brand_requirements }}
+          
+          Develop a comprehensive brand voice including:
+          1. Voice characteristics (tone, personality, style)
+          2. Communication guidelines for different channels
+          3. Language preferences and vocabulary choices
+          4. Do's and don'ts for brand communication
+          5. Voice examples for different scenarios
+        
+        output_schema:
+          type: "object"
+          properties:
+            brand_voice:
+              type: "object"
+              properties:
+                tone: {type: "string"}
+                personality: {type: "array"}
+                characteristics: {type: "array"}
+                communication_style: {type: "string"}
+            guidelines:
+              type: "object"
+              properties:
+                do_say: {type: "array"}
+                dont_say: {type: "array"}
+                vocabulary: {type: "array"}
+                channel_adaptations: {type: "object"}
+            examples:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  context: {type: "string"}
+                  example: {type: "string"}
+        
+        validation_gates:
+          - "voice_consistency"
+          - "persona_alignment"
+      
+      - step: 2
+        name: "copy_frameworks"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, creating copy frameworks for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to develop proven copywriting frameworks adapted to the brand voice and positioning.
+          
+          Create frameworks for:
+          1. AIDA (Attention, Interest, Desire, Action)
+          2. PAS (Problem, Agitation, Solution)
+          3. Before-After-Bridge
+          4. Problem-Solution
+          5. Features-Benefits-Proof
+          
+          Each framework should be customized with specific language, examples, and applications for this brand.
+        
+        user_prompt: |
+          Brand Voice: {{ step_1_output.brand_voice }}
+          Positioning: {{ context.positioning }}
+          USPs: {{ context.usps }}
+          
+          Create customized copy frameworks that incorporate our brand voice and positioning:
+          1. AIDA framework with brand-specific examples
+          2. PAS framework for pain point messaging
+          3. Before-After-Bridge for transformation stories
+          4. Problem-Solution for direct response
+          5. Features-Benefits-Proof for product descriptions
+          
+          Include specific examples and templates for each framework.
+        
+        output_schema:
+          type: "object"
+          properties:
+            frameworks:
+              type: "object"
+              properties:
+                aida: {type: "object"}
+                pas: {type: "object"}
+                before_after_bridge: {type: "object"}
+                problem_solution: {type: "object"}
+                features_benefits_proof: {type: "object"}
+            templates:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  name: {type: "string"}
+                  framework: {type: "string"}
+                  template: {type: "string"}
+                  example: {type: "string"}
+        
+        validation_gates:
+          - "framework_completeness"
+          - "brand_voice_consistency"
+        
+        feedback_prompt: "Does this brand voice and copy framework capture the right tone and messaging approach for your brand?"
+
+  "04":
+    name: "Email Strategy Transmutation"
+    description: "Email sequences, automation workflows, and timing strategies"
+    category: "automation"
+    model_config: "creative_content"
+    estimated_duration: "20-25 minutes"
+    
+    prompts:
+      - step: 1
+        name: "email_sequence_strategy"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, developing email marketing strategy for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to create comprehensive email sequences for different stages of the customer journey.
+          
+          Develop sequences for:
+          1. Welcome/Onboarding sequence
+          2. Nurture sequence (education and value)
+          3. Sales sequence (conversion-focused)
+          4. Re-engagement sequence
+          5. Post-purchase sequence
+          
+          Each sequence should use the established brand voice and copy frameworks.
+        
+        user_prompt: |
+          Brand Voice: {{ context.brand_voice }}
+          Copy Frameworks: {{ context.copy_frameworks }}
+          Personas: {{ context.personas }}
+          Positioning: {{ context.positioning }}
+          
+          Create comprehensive email sequences including:
+          1. Welcome sequence (3-5 emails over 1 week)
+          2. Nurture sequence (6-8 emails over 4 weeks)
+          3. Sales sequence (4-6 emails over 2 weeks)
+          4. Re-engagement sequence (3-4 emails over 10 days)
+          5. Post-purchase sequence (4-5 emails over 2 weeks)
+          
+          For each email, include: subject line, preview text, main content, and CTA.
+        
+        output_schema:
+          type: "object"
+          properties:
+            email_sequences:
+              type: "object"
+              properties:
+                welcome_sequence: {type: "object"}
+                nurture_sequence: {type: "object"}
+                sales_sequence: {type: "object"}
+                reengagement_sequence: {type: "object"}
+                postpurchase_sequence: {type: "object"}
+            sequence_strategy:
+              type: "object"
+              properties:
+                timing_rationale: {type: "string"}
+                personalization_strategy: {type: "string"}
+                segmentation_approach: {type: "string"}
+        
+        validation_gates:
+          - "sequence_completeness"
+          - "brand_voice_consistency"
+          - "conversion_optimization"
+      
+      - step: 2
+        name: "automation_workflows"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, creating automation workflows for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to design automated workflows that trigger based on user behavior and engagement.
+          
+          Create workflows for:
+          1. Behavioral triggers (website visits, email opens, clicks)
+          2. Engagement-based segmentation
+          3. Lead scoring and qualification
+          4. Abandoned cart recovery
+          5. Customer lifecycle automation
+          
+          Include timing, triggers, and decision points for each workflow.
+        
+        user_prompt: |
+          Email Sequences: {{ step_1_output.email_sequences }}
+          Personas: {{ context.personas }}
+          
+          Design automation workflows including:
+          1. Behavioral trigger workflows (based on website activity, email engagement)
+          2. Lead scoring and qualification automation
+          3. Segmentation workflows (based on interests, engagement level)
+          4. Lifecycle stage automation (prospect → customer → advocate)
+          5. Re-engagement and win-back workflows
+          
+          Include specific triggers, timing, and decision logic for each workflow.
+        
+        output_schema:
+          type: "object"
+          properties:
+            workflows:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  name: {type: "string"}
+                  trigger: {type: "string"}
+                  conditions: {type: "array"}
+                  actions: {type: "array"}
+                  timing: {type: "object"}
+            automation_strategy:
+              type: "object"
+              properties:
+                lead_scoring: {type: "object"}
+                segmentation_rules: {type: "array"}
+                personalization_logic: {type: "object"}
+        
+        validation_gates:
+          - "workflow_logic"
+          - "automation_completeness"
+        
+        feedback_prompt: "Do these email sequences and automation workflows align with your customer journey and business goals?"
+
+  "05":
+    name: "Campaign Messaging Transmutation"
+    description: "Advertisement copy, video scripts, and press materials"
+    category: "campaigns"
+    model_config: "creative_content"
+    estimated_duration: "20-25 minutes"
+    
+    prompts:
+      - step: 1
+        name: "advertisement_copy"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, creating advertisement copy for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to create compelling ad copy for different platforms and formats.
+          
+          Create ads for:
+          1. Facebook/Instagram (multiple formats: feed, stories, reels)
+          2. Google Ads (search and display)
+          3. LinkedIn (professional audience)
+          4. YouTube (video ad scripts)
+          5. Print/Digital display ads
+          
+          Each ad should use the brand voice and incorporate the positioning and USPs.
+        
+        user_prompt: |
+          Brand Voice: {{ context.brand_voice }}
+          Positioning: {{ context.positioning }}
+          USPs: {{ context.usps }}
+          Personas: {{ context.personas }}
+          Copy Frameworks: {{ context.copy_frameworks }}
+          
+          Create advertisement copy for multiple platforms:
+          1. Facebook/Instagram ads (feed posts, stories, reels) - 3 variants each
+          2. Google Ads (search ads, display ads) - 5 variants each
+          3. LinkedIn ads (sponsored content, message ads) - 3 variants each
+          4. YouTube video ad scripts (15s, 30s, 60s versions)
+          5. Display banner ads (multiple sizes)
+          
+          Include headlines, body copy, CTAs, and visual direction for each.
+        
+        output_schema:
+          type: "object"
+          properties:
+            ad_copy:
+              type: "object"
+              properties:
+                facebook: {type: "array"}
+                instagram: {type: "array"}
+                google_search: {type: "array"}
+                google_display: {type: "array"}
+                linkedin: {type: "array"}
+                youtube: {type: "array"}
+                display_banners: {type: "array"}
+            creative_direction:
+              type: "object"
+              properties:
+                visual_themes: {type: "array"}
+                color_palette: {type: "array"}
+                imagery_style: {type: "string"}
+        
+        validation_gates:
+          - "platform_optimization"
+          - "brand_consistency"
+          - "conversion_focus"
+      
+      - step: 2
+        name: "video_and_press"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, creating video scripts and press materials for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to create engaging video content and professional press materials.
+          
+          Create:
+          1. Video scripts for different purposes and lengths
+          2. Press release template
+          3. Media kit materials
+          4. Fact sheets and backgrounders
+          5. Executive bios and company information
+          
+          Ensure all materials maintain brand voice and support the positioning strategy.
+        
+        user_prompt: |
+          Ad Copy: {{ step_1_output.ad_copy }}
+          Brand Voice: {{ context.brand_voice }}
+          Positioning: {{ context.positioning }}
+          
+          Create video scripts and press materials:
+          1. Video scripts:
+             - Product demo video (2-3 minutes)
+             - Explainer video (60-90 seconds)
+             - Customer testimonial video (30-60 seconds)
+             - Social media videos (15-30 seconds)
+          2. Press materials:
+             - Press release template
+             - Media kit overview
+             - Company fact sheet
+             - Executive bio template
+          3. Content marketing materials:
+             - Blog post outlines (5 topics)
+             - Social media content calendar (1 month)
+        
+        output_schema:
+          type: "object"
+          properties:
+            video_scripts:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  title: {type: "string"}
+                  duration: {type: "string"}
+                  purpose: {type: "string"}
+                  script: {type: "string"}
+                  visual_notes: {type: "array"}
+            press_materials:
+              type: "object"
+              properties:
+                press_release: {type: "string"}
+                media_kit: {type: "object"}
+                fact_sheet: {type: "object"}
+                executive_bio: {type: "string"}
+            content_marketing:
+              type: "object"
+              properties:
+                blog_topics: {type: "array"}
+                social_calendar: {type: "array"}
+        
+        validation_gates:
+          - "content_quality"
+          - "press_standards"
+        
+        feedback_prompt: "Do these campaign materials effectively communicate your value proposition across different channels and audiences?"
+
+  "06":
+    name: "Continual Interest Transmutation"
+    description: "Customer retention, community building, and engagement strategies"
+    category: "retention"
+    model_config: "strategic_planning"
+    estimated_duration: "15-20 minutes"
+    
+    prompts:
+      - step: 1
+        name: "retention_strategy"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, developing customer retention strategy for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to create comprehensive strategies for keeping customers engaged and building long-term loyalty.
+          
+          Develop:
+          1. Customer lifecycle management
+          2. Loyalty and rewards programs
+          3. Community building strategies
+          4. Content and engagement calendars
+          5. Retention metrics and KPIs
+          
+          Focus on creating lasting relationships that drive repeat business and referrals.
+        
+        user_prompt: |
+          Personas: {{ context.personas }}
+          Brand Voice: {{ context.brand_voice }}
+          Email Sequences: {{ context.email_sequences }}
+          Positioning: {{ context.positioning }}
+          
+          Create comprehensive retention strategies:
+          1. Customer lifecycle management (onboarding → engagement → advocacy)
+          2. Loyalty program design and rewards structure
+          3. Community building strategy (platform, content, moderation)
+          4. Engagement campaigns and touchpoints
+          5. Referral and advocacy programs
+          6. Customer success and support strategies
+          
+          Include specific tactics, timelines, and success metrics for each strategy.
+        
+        output_schema:
+          type: "object"
+          properties:
+            retention_strategies:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  name: {type: "string"}
+                  description: {type: "string"}
+                  tactics: {type: "array"}
+                  timeline: {type: "string"}
+                  metrics: {type: "array"}
+            loyalty_program:
+              type: "object"
+              properties:
+                structure: {type: "string"}
+                rewards: {type: "array"}
+                tiers: {type: "array"}
+            community_strategy:
+              type: "object"
+              properties:
+                platform: {type: "string"}
+                content_themes: {type: "array"}
+                engagement_tactics: {type: "array"}
+                moderation_guidelines: {type: "array"}
+        
+        validation_gates:
+          - "strategy_completeness"
+          - "feasibility_check"
+      
+      - step: 2
+        name: "engagement_systems"
+        type: "system_user"
+        system_prompt: |
+          You are Nova, creating engagement systems for the Verdant Aurelius Content Manufacturing Pipeline.
+          
+          Your task is to design systematic approaches to maintain customer engagement and build community.
+          
+          Create:
+          1. Content calendar and themes
+          2. Engagement hooks and triggers
+          3. User-generated content strategies
+          4. Event and webinar planning
+          5. Feedback and improvement loops
+          
+          Ensure all systems support long-term relationship building and brand advocacy.
+        
+        user_prompt: |
+          Retention Strategies: {{ step_1_output.retention_strategies }}
+          Community Strategy: {{ step_1_output.community_strategy }}
+          Brand Voice: {{ context.brand_voice }}
+          
+          Design engagement systems including:
+          1. Content calendar (3 months) with themes and posting schedule
+          2. Engagement hooks and triggers for different customer segments
+          3. User-generated content campaigns and contests
+          4. Event calendar (webinars, workshops, community events)
+          5. Feedback collection and response systems
+          6. Customer advocacy and referral mechanisms
+          
+          Include specific implementation details and success metrics.
+        
+        output_schema:
+          type: "object"
+          properties:
+            content_calendar:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  month: {type: "string"}
+                  themes: {type: "array"}
+                  content_types: {type: "array"}
+                  posting_schedule: {type: "object"}
+            engagement_hooks:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  hook_type: {type: "string"}
+                  trigger: {type: "string"}
+                  action: {type: "string"}
+                  frequency: {type: "string"}
+            ugc_campaigns:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  campaign_name: {type: "string"}
+                  objective: {type: "string"}
+                  mechanics: {type: "string"}
+                  incentives: {type: "array"}
+            event_calendar:
+              type: "array"
+              items:
+                type: "object"
+                properties:
+                  event_type: {type: "string"}
+                  frequency: {type: "string"}
+                  format: {type: "string"}
+                  topics: {type: "array"}
+        
+        validation_gates:
+          - "engagement_effectiveness"
+          - "resource_feasibility"
+        
+        feedback_prompt: "Do these retention and engagement strategies align with your long-term customer relationship goals?"
+
+# Validation Gates Configuration
+validation_gates:
+  completeness_check:
+    description: "Ensures all required fields are present and complete"
+    severity: "hard"
+    
+  brand_consistency:
+    description: "Validates consistency with brand requirements and voice"
+    severity: "hard"
+    
+  persona_specificity:
+    description: "Ensures personas are specific and actionable, not generic"
+    severity: "hard"
+    
+  market_alignment:
+    description: "Validates alignment with market research and insights"
+    severity: "soft"
+    
+  competitive_accuracy:
+    description: "Ensures competitive analysis is accurate and insightful"
+    severity: "soft"
+    
+  insight_quality:
+    description: "Validates quality and actionability of insights"
+    severity: "soft"
+    
+  positioning_clarity:
+    description: "Ensures positioning is clear, distinctive, and credible"
+    severity: "hard"
+    
+  differentiation_strength:
+    description: "Validates strength of competitive differentiation"
+    severity: "hard"
+    
+  voice_consistency:
+    description: "Ensures brand voice is consistent across all content"
+    severity: "hard"
+    
+  persona_alignment:
+    description: "Validates alignment with target persona preferences"
+    severity: "hard"
+    
+  framework_completeness:
+    description: "Ensures copy frameworks are complete and usable"
+    severity: "soft"
+    
+  sequence_completeness:
+    description: "Validates email sequences are complete and logical"
+    severity: "hard"
+    
+  conversion_optimization:
+    description: "Ensures content is optimized for conversion"
+    severity: "soft"
+    
+  workflow_logic:
+    description: "Validates automation workflow logic and triggers"
+    severity: "hard"
+    
+  automation_completeness:
+    description: "Ensures automation workflows are complete"
+    severity: "soft"
+    
+  platform_optimization:
+    description: "Validates content is optimized for each platform"
+    severity: "soft"
+    
+  conversion_focus:
+    description: "Ensures content maintains focus on conversion goals"
+    severity: "soft"
+    
+  content_quality:
+    description: "Validates overall content quality and effectiveness"
+    severity: "soft"
+    
+  press_standards:
+    description: "Ensures press materials meet professional standards"
+    severity: "hard"
+    
+  strategy_completeness:
+    description: "Validates retention strategies are comprehensive"
+    severity: "hard"
+    
+  feasibility_check:
+    description: "Ensures strategies are feasible with available resources"
+    severity: "soft"
+    
+  engagement_effectiveness:
+    description: "Validates effectiveness of engagement strategies"
+    severity: "soft"
+    
+  resource_feasibility:
+    description: "Ensures resource requirements are realistic"
+    severity: "soft"
+
+# Feedback Configuration
+feedback_config:
+  collection_method: "interactive_prompt"
+  approval_required: true
+  regeneration_allowed: true
+  max_iterations: 3
+  
+  feedback_types:
+    approve: "Content approved, proceed to next stage"
+    revise: "Content needs revision, regenerate with feedback"
+    reject: "Content rejected, start stage over"
+    skip: "Skip this stage for now"
+  
+  feedback_prompts:
+    default: "Please review the generated content. Do you approve, need revisions, or want to reject and start over?"
+    stage_specific: true  # Use stage-specific prompts defined in each transmutation

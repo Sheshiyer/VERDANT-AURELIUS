@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+  <metadata>
+    <name>04_email_strategy_welcome_sequence</name>
+    <description>Three-step prompt sequence for generating VIP welcome email sequences that build excitement and community engagement</description>
+    <stage>04</stage>
+    <category>email_strategy</category>
+    <estimated_tokens>5000</estimated_tokens>
+    <output_type>welcome_email_sequence</output_type>
+  </metadata>
+
+    <prompt_sequence>
+        <prompt id="1" type="product_context_intake">
+            <instruction>
+                I'm going to show you a detailed product description of {{ product_name }}, which is soon to be launched 
+                but not currently available for sale. Just read and remember this entire product description. 
+                Don't explain it to me. I'll give you further instructions after.
+                
+                PRODUCT DETAILS:
+                
+                Product Name: {{ product_name }}
+                Price: ${{ product_price }}
+                
+                Product Overview:
+                {{ product_overview }}
+                
+                Product Features and Benefits:
+                {% for feature in product_features %}
+                {{ feature.name }}: {{ feature.description }}
+                {% endfor %}
+                
+                Product Specifications:
+                {% for spec_key, spec_value in product_specifications.items() %}
+                {{ spec_key }}: {{ spec_value }}
+                {% endfor %}
+                
+                Target Audience: {{ target_demographic }}
+                Main Problem Solved: {{ main_challenge }}
+                Unique Selling Proposition: {{ unique_selling_proposition }}
+                
+                {% if brand_voice %}
+                Brand Voice Guidelines:
+                {{ brand_voice.personality_summary }}
+                Tone: {{ brand_voice.tone_description }}
+                {% endif %}
+            </instruction>
+            <purpose>Product context absorption for email sequence creation</purpose>
+        </prompt>
+
+        <prompt id="2" type="sequence_strategy" depends_on="1">
+            <role>Email marketing strategist</role>
+            <instruction>
+                Now create a comprehensive welcome email sequence strategy for {{ product_name }}.
+                
+                Design a {{ sequence_length | default(7) }}-email welcome sequence that:
+                
+                1. WELCOMES new subscribers warmly
+                2. EDUCATES about the product and its benefits
+                3. BUILDS anticipation for the crowdfunding launch
+                4. ESTABLISHES trust and credibility
+                5. NURTURES the relationship until launch
+                6. CONVERTS subscribers to backers
+                
+                For each email, define:
+                - Email purpose and goal
+                - Key message and theme
+                - Emotional tone
+                - Call-to-action
+                - Timing (days after signup)
+                
+                Consider different subscriber segments:
+                {% if subscriber_segments %}
+                {% for segment in subscriber_segments %}
+                - {{ segment.name }}: {{ segment.description }}
+                {% endfor %}
+                {% else %}
+                - VIP Early Birds (high engagement)
+                - General Interest (moderate engagement)
+                - Late Joiners (recent signups)
+                {% endif %}
+            </instruction>
+            <output_format>Email sequence strategy and structure</output_format>
+        </prompt>
+
+        <prompt id="3" type="email_content_creation" depends_on="2">
+            <instruction>
+                Now write the complete email sequence for {{ product_name }}. For each email, provide:
+                
+                1. SUBJECT LINE (with 2-3 alternatives)
+                2. PREVIEW TEXT
+                3. EMAIL BODY (complete copy)
+                4. CALL-TO-ACTION (specific button text and link purpose)
+                5. P.S. LINE (if applicable)
+                
+                Email Sequence Structure:
+                
+                EMAIL 1 (Day 0): Welcome & First Impression
+                - Warm welcome to the community
+                - Brief product introduction
+                - Set expectations for what's coming
+                - CTA: Confirm interest or learn more
+                
+                EMAIL 2 (Day 2): The Problem We Solve
+                - Deep dive into the main challenge
+                - Relate to subscriber's pain points
+                - Position our solution
+                - CTA: Share their own experiences
+                
+                EMAIL 3 (Day 4): Product Deep Dive
+                - Detailed product features and benefits
+                - Show how it solves the problem
+                - Include visuals/mockups if available
+                - CTA: Join VIP list for early access
+                
+                EMAIL 4 (Day 7): Social Proof & Credibility
+                - Testimonials, endorsements, team credentials
+                - Behind-the-scenes story
+                - Build trust and authority
+                - CTA: Follow on social media
+                
+                EMAIL 5 (Day 10): Exclusive Preview
+                - VIP-only content or early access
+                - Special pricing or bonuses
+                - Create FOMO and exclusivity
+                - CTA: Secure early bird pricing
+                
+                EMAIL 6 (Day 14): Launch Countdown
+                - Build excitement for upcoming launch
+                - Final preparation and anticipation
+                - Remind of benefits and urgency
+                - CTA: Set launch day reminder
+                
+                EMAIL 7 (Day 21): Launch Announcement
+                - Campaign is live!
+                - Direct link to crowdfunding page
+                - Limited-time launch bonuses
+                - CTA: Back the project now
+                
+                Use our brand voice: {{ brand_voice.tone_description | default('Professional yet approachable, enthusiastic but not pushy') }}
+            </instruction>
+            <tone>{{ brand_voice.tone_description | default('Warm, helpful, and genuinely excited') }}</tone>
+        </prompt>
+
+        <prompt id="4" type="segmentation_variations" depends_on="3">
+            <instruction>
+                Create variations of key emails for different subscriber segments:
+                
+                {% if subscriber_segments %}
+                {% for segment in subscriber_segments %}
+                FOR {{ segment.name.upper() }}:
+                - Adjust tone and messaging for {{ segment.description }}
+                - Customize subject lines and CTAs
+                - Modify content depth and focus
+                - Tailor urgency and exclusivity messaging
+                
+                {% endfor %}
+                {% else %}
+                FOR VIP EARLY BIRDS:
+                - More exclusive content and early access
+                - Stronger urgency and FOMO messaging
+                - Premium positioning and special treatment
+                
+                FOR GENERAL INTEREST:
+                - Balanced educational and promotional content
+                - Clear value proposition focus
+                - Moderate urgency without pressure
+                
+                FOR LATE JOINERS:
+                - Accelerated education and catch-up content
+                - Stronger launch urgency
+                - Clear next steps and immediate value
+                {% endif %}
+                
+                Provide specific variations for Emails 1, 3, 5, and 7.
+            </instruction>
+            <purpose>Personalized messaging for different audience segments</purpose>
+        </prompt>
+
+        <prompt id="5" type="automation_setup" depends_on="4">
+            <instruction>
+                Create email automation setup instructions for {{ product_name }} welcome sequence:
+                
+                1. TRIGGER CONDITIONS: When does the sequence start?
+                2. TIMING RULES: Exact send schedules and delays
+                3. SEGMENTATION LOGIC: How to assign subscribers to segments
+                4. PERSONALIZATION TOKENS: Dynamic content insertion
+                5. A/B TEST RECOMMENDATIONS: What to test and when
+                6. SUCCESS METRICS: KPIs to track for each email
+                7. OPTIMIZATION GUIDELINES: How to improve performance
+                
+                Include technical specifications for popular email platforms:
+                - Mailchimp
+                - ConvertKit
+                - ActiveCampaign
+                - Klaviyo
+            </instruction>
+            <output_format>Technical implementation guide</output_format>
+        </prompt>
+
+        <prompt id="6" type="performance_optimization" depends_on="5">
+            <instruction>
+                Provide email sequence optimization recommendations:
+                
+                1. SUBJECT LINE TESTING: A/B test variations for each email
+                2. SEND TIME OPTIMIZATION: Best days/times for our audience
+                3. CONTENT VARIATIONS: Different approaches to test
+                4. CTA OPTIMIZATION: Button text, placement, and design
+                5. MOBILE OPTIMIZATION: Ensure mobile-friendly formatting
+                6. DELIVERABILITY: Best practices for inbox placement
+                7. RE-ENGAGEMENT: How to handle non-openers
+                8. CONVERSION TRACKING: Attribution and analytics setup
+                
+                Create a comprehensive optimization playbook.
+            </instruction>
+            <focus>Data-driven email performance improvement</focus>
+        </prompt>
+
+        <prompt id="7" type="sequence_documentation" depends_on="6">
+            <instruction>
+                Create a complete welcome email sequence documentation package for {{ product_name }}:
+                
+                1. SEQUENCE OVERVIEW: Strategy, goals, and structure
+                2. COMPLETE EMAIL COPY: All emails with variations
+                3. TECHNICAL SETUP: Automation configuration
+                4. DESIGN GUIDELINES: Visual elements and branding
+                5. PERFORMANCE BENCHMARKS: Expected metrics and goals
+                6. OPTIMIZATION PLAYBOOK: Testing and improvement strategies
+                7. TROUBLESHOOTING GUIDE: Common issues and solutions
+                
+                This should be a complete reference for implementing and managing the welcome sequence.
+            </instruction>
+            <output_format>Complete email sequence documentation</output_format>
+            <intended_use>Implementation and team reference guide</intended_use>
+        </prompt>
+    </prompt_sequence>
+
+    <validation_rules>
+        <required_variables>
+            <variable>product_name</variable>
+            <variable>product_price</variable>
+            <variable>product_overview</variable>
+            <variable>product_features</variable>
+            <variable>unique_selling_proposition</variable>
+        </required_variables>
+        <optional_variables>
+            <variable>sequence_length</variable>
+            <variable>subscriber_segments</variable>
+            <variable>brand_voice</variable>
+            <variable>target_demographic</variable>
+            <variable>main_challenge</variable>
+            <variable>product_specifications</variable>
+        </optional_variables>
+    </validation_rules>
+
+    <output_schema>
+        <welcome_email_sequence>
+            <sequence_strategy>object</sequence_strategy>
+            <email_content>
+                <email_1>object</email_1>
+                <email_2>object</email_2>
+                <email_3>object</email_3>
+                <email_4>object</email_4>
+                <email_5>object</email_5>
+                <email_6>object</email_6>
+                <email_7>object</email_7>
+            </email_content>
+            <segment_variations>object</segment_variations>
+            <automation_setup>object</automation_setup>
+            <optimization_recommendations>object</optimization_recommendations>
+            <sequence_documentation>string</sequence_documentation>
+        </welcome_email_sequence>
+    </output_schema>
+</sequence_prompts>

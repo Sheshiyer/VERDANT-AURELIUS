@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+  <metadata>
+    <name>05_campaign_messaging_precampaign_ads</name>
+    <description>Six-step prompt sequence for generating pre-campaign ad headlines and copy across multiple ad types and formats</description>
+    <stage>05</stage>
+    <category>campaign_messaging</category>
+    <estimated_tokens>7000</estimated_tokens>
+    <output_type>precampaign_ads_copy</output_type>
+  </metadata>
+
+  <variables>
+    <required>
+      <variable name="product_name" type="string" max_length="100">
+        <description>Name of the product being launched</description>
+      </variable>
+      <variable name="product_description" type="string" max_length="3000">
+        <description>Detailed product description including features, benefits, and specifications</description>
+      </variable>
+      <variable name="buyer_persona" type="string" max_length="3000">
+        <description>Comprehensive buyer persona profile including demographics, psychographics, and challenges</description>
+      </variable>
+      <variable name="product_positioning" type="string" max_length="3000">
+        <description>Detailed product positioning summary including differentiation and brand credibility</description>
+      </variable>
+      <variable name="messaging_summary" type="string" max_length="3000">
+        <description>Messaging & Direction Summary (MDS) including product pitch, competitive analysis, and USP</description>
+      </variable>
+      <variable name="discount_offer" type="string" max_length="100">
+        <description>Pre-launch discount offer (e.g., "HUGE Prelaunch Discounts", "30% Early Bird")</description>
+      </variable>
+    </required>
+    <optional>
+      <variable name="founder_story" type="string" max_length="500">
+        <description>Founder background or credentials for social proof headlines</description>
+      </variable>
+      <variable name="testimonials" type="string" max_length="1000">
+        <description>Customer testimonials or reviews for testimonial ad text</description>
+      </variable>
+      <variable name="brand_voice" type="string" max_length="1000">
+        <description>Brand voice and tone guidelines</description>
+      </variable>
+      <variable name="competitor_name" type="string" max_length="100">
+        <description>Main competitor name for differentiation</description>
+      </variable>
+      <variable name="key_problem" type="string" max_length="500">
+        <description>Primary problem the product solves for problem introduction ads</description>
+      </variable>
+    </optional>
+  </variables>
+
+  <validation_rules>
+    <rule name="product_name_length" field="product_name" min_length="2" max_length="100"/>
+    <rule name="description_completeness" field="product_description" min_length="500"/>
+    <rule name="persona_depth" field="buyer_persona" min_length="500"/>
+    <rule name="positioning_depth" field="product_positioning" min_length="500"/>
+    <rule name="messaging_completeness" field="messaging_summary" min_length="500"/>
+    <rule name="discount_specified" field="discount_offer" min_length="5"/>
+  </validation_rules>
+
+  <sequence_prompts>
+    <context>
+      You are a world-class copywriter specializing in crowdfunding campaigns and performance marketing. Your expertise lies in creating ad copy that makes prospects feel understood while driving conversions during pre-campaign phases.
+
+      Your goal is to create GREAT COPY that makes the buyer persona feel understood, not just informed. Remember: the goal of great writing is for the reader to understand, but the goal of GREAT COPY is for the prospect to feel understood.
+    </context>
+
+    <prompt_1>
+      <instruction>
+        I'm going to show you a detailed product description of {{ product_name }}, a new product that's soon to be launched but not currently available for sale. The product description will include: product name, price, overview, product specifications, features and functionalities and benefits. Just read and remember this entire product description. Don't explain it to me. I'll give you further instructions after:
+
+        **Product Information:**
+        {{ product_description }}
+
+        Simply confirm you've processed this product information and are ready for the buyer persona.
+      </instruction>
+    </prompt_1>
+
+    <prompt_2>
+      <instruction>
+        Now I'm going to give you a buyer persona for {{ product_name }}. Just read and remember them. Don't explain them to me. I'll give you further instructions after:
+
+        **Buyer Persona Profile:**
+        {{ buyer_persona }}
+
+        Simply confirm you've processed this buyer persona and are ready for the product positioning.
+      </instruction>
+    </prompt_2>
+
+    <prompt_3>
+      <instruction>
+        I'm going to show you a detailed Product Positioning Summary of {{ product_name }}. Just read and remember this information. Don't explain it to me. I'll give you further instructions after:
+
+        **Product Positioning Summary:**
+        {{ product_positioning }}
+
+        Simply confirm you've processed this positioning information and are ready for the messaging summary.
+      </instruction>
+    </prompt_3>
+
+    <prompt_4>
+      <instruction>
+        I'm going to show you a detailed Messaging & Direction Summary (MDS) for {{ product_name }}. Just read and remember this information. Don't explain it to me. I'll give you further instructions after:
+
+        **Messaging & Direction Summary (MDS):**
+        {{ messaging_summary }}
+
+        Simply confirm you've processed this MDS information and are ready for the copywriting task.
+      </instruction>
+    </prompt_4>
+
+    <prompt_5>
+      <instruction>
+        Perfect! Now I need you to create pre-campaign ad headlines and ad text for {{ product_name }}. Here are the ad types and structures to follow:
+
+        **Ad Headlines Types:**
+
+        **Type: Discount Offer**
+        Description: Direct call to action that drives traffic/increases CTR, focuses on discount
+        Example: "Get HUGE Prelaunch Discounts for Xion CyberX"
+
+        **Type: Hyperbole**
+        Description: High engagement headline that grabs attention while building perceived value
+        Example: "World's Smartest Standing Desk for Back Pain"
+
+        **Type: Summary of Features**
+        Description: Longer form headline effective at increasing perceived value, useful for feature-heavy products
+        Example: "All-In-One HD Webcam, Condenser Mic, and LED Light"
+
+        **Type: Emotional Selling Proposition**
+        Description: Helpful for products with emotionally resonant selling points
+        Example: "😍 Amazing Fun With Cats"
+
+        **Type: Soundbyte**
+        Description: Catchy headline for grabbing attention and framing product excitingly
+        Example: "A Cute But Brutal Card Game"
+
+        **Type: Brand/Founder Story as Social Proof**
+        Description: Leverage background or success for credibility and value
+        Example: "Hellbent | A Souls-Like RPG By Award-Winning Game Creator"
+
+        **Ad Text Types:**
+
+        **Type: Bulleted Feature List**
+        Description: Straightforward listing of product features, good for technology products
+        Example: "Here's what makes VAVA better than any existing projector on the market: ✅ 4K UHD Resolution ✅ 30W Harmon Kardon Speaker ⬇️ Reserve now to get an exclusive VIP discount"
+
+        **Type: Benefit List**
+        Description: Focuses on benefits rather than features, useful when features don't carry weight
+        Example: "A beautiful bird feeder and smart home for your backyard birds: 💬 Notifies you of feathered visitors 🐦 Identifies 1000+ bird species ⬇️ Visit now to get a special launch discount"
+
+        **Type: Product Description**
+        Description: Short-form product description that gets straight to the point
+        Example: "The Neck Hammock is the most portable and cost-efficient neck pain solution ever."
+
+        **Type: Problem Introduction**
+        Description: Helpful when the problem isn't obvious or is key to value proposition
+        Example: "Wireless earbuds are great, but it seems like I always leave them at home or forget to charge them overnight. The Escape AmpPack solves BOTH of these problems..."
+
+        **Type: Testimonial Review**
+        Description: Third party credibility from friends, family, or press coverage
+        Example: "Project EVO is a game changer that will help millions of overworked people... - Les Hewitt, New York Times #1 Bestselling Author"
+
+        **Type: Audience Callout**
+        Description: Calls out specific niche audience to increase engagement/CTRs
+        Example: "Gym lovers are stunned by this alternative to dumbbells🤔 The perfect weight set for the home gym"
+
+        **Type: Magic Formula**
+        Description: High engagement formula that's concise approach to problem introduction
+        Example: "Dumbbell Set = Damaged Floors, Workout Machines = Bulky, ProductName = Magic!"
+
+        **Your Task:**
+        Create 3 versions of each type of headline and text for {{ product_name }}. Use this discount offer: "{{ discount_offer }}"
+
+        **Requirements:**
+        1. Write in the tone and style that resonates with the buyer persona
+        2. Make the buyer persona feel understood, not just informed
+        3. Use specific product benefits and emotional drivers from the persona
+        4. {% if brand_voice %}Match this brand voice: {{ brand_voice }}{% endif %}
+        5. Focus on the unique selling proposition and differentiation
+        6. {% if founder_story %}Use this founder story for social proof: {{ founder_story }}{% endif %}
+
+        Before you begin writing, confirm you understand the task.
+      </instruction>
+    </prompt_5>
+
+    <prompt_6>
+      <instruction>
+        Begin writing all the ad headlines and ad text now, organized by type with 3 versions each.
+      </instruction>
+    </prompt_6>
+  </sequence_prompts>
+
+  <output_schema>
+    <type>object</type>
+    <properties>
+      <ad_headlines>
+        <type>object</type>
+        <properties>
+          <discount_offer>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of discount offer headlines</description>
+          </discount_offer>
+          <hyperbole>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of hyperbole headlines</description>
+          </hyperbole>
+          <summary_of_features>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of feature summary headlines</description>
+          </summary_of_features>
+          <emotional_selling_proposition>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of emotional selling proposition headlines</description>
+          </emotional_selling_proposition>
+          <soundbyte>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of soundbyte headlines</description>
+          </soundbyte>
+          <brand_founder_story>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of brand/founder story headlines</description>
+          </brand_founder_story>
+        </properties>
+      </ad_headlines>
+      <ad_text>
+        <type>object</type>
+        <properties>
+          <bulleted_feature_list>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of bulleted feature list ad text</description>
+          </bulleted_feature_list>
+          <benefit_list>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of benefit list ad text</description>
+          </benefit_list>
+          <product_description>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of product description ad text</description>
+          </product_description>
+          <problem_introduction>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of problem introduction ad text</description>
+          </problem_introduction>
+          <testimonial_review>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of testimonial review ad text</description>
+          </testimonial_review>
+          <audience_callout>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of audience callout ad text</description>
+          </audience_callout>
+          <magic_formula>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of magic formula ad text</description>
+          </magic_formula>
+        </properties>
+      </ad_text>
+      <copywriting_strategy>
+        <type>string</type>
+        <description>Overall strategy for making the buyer persona feel understood</description>
+      </copywriting_strategy>
+      <emotional_hooks>
+        <type>array</type>
+        <items>
+          <type>string</type>
+        </items>
+        <description>Key emotional hooks used across the ad copy</description>
+      </emotional_hooks>
+      <performance_notes>
+        <type>string</type>
+        <description>Notes on which ad types and messages are likely to perform best for this audience</description>
+      </performance_notes>
+    </properties>
+  </output_schema>
+</template>

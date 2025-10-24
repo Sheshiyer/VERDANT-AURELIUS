@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template name="05_campaign_messaging_video_script" version="1.0">
+  <description>
+    Generate compelling campaign video scripts for crowdfunding campaigns, following proven video marketing structures with hooks, problem introduction, product demonstration, and strong calls to action.
+  </description>
+  
+  <variables>
+    <required>
+      <variable name="product_name" type="string" max_length="100">
+        <description>Name of the product being promoted</description>
+      </variable>
+      <variable name="product_description" type="string" max_length="2000">
+        <description>Detailed description of the product including features, benefits, and specifications</description>
+      </variable>
+      <variable name="buyer_persona" type="string" max_length="3000">
+        <description>Comprehensive buyer persona including demographics, psychographics, challenges, and emotional drivers</description>
+      </variable>
+      <variable name="product_positioning" type="string" max_length="2000">
+        <description>Product positioning summary including differentiation, brand credibility, and emotional connection</description>
+      </variable>
+      <variable name="messaging_summary" type="string" max_length="2000">
+        <description>Messaging and Direction Summary (MDS) including product pitch, features, benefits, and competitive analysis</description>
+      </variable>
+      <variable name="founder_name" type="string" max_length="50">
+        <description>Name of the founder or creator to be featured in the video script</description>
+      </variable>
+      <variable name="main_problem" type="string" max_length="500">
+        <description>Primary problem or pain point the product solves</description>
+      </variable>
+    </required>
+    
+    <optional>
+      <variable name="brand_voice" type="string" max_length="1000">
+        <description>Brand voice and tone guidelines for consistent messaging</description>
+      </variable>
+      <variable name="key_features" type="array" max_items="5">
+        <description>List of key product features to highlight in the script</description>
+      </variable>
+      <variable name="use_cases" type="array" max_items="5">
+        <description>Primary use cases or scenarios where the product provides value</description>
+      </variable>
+      <variable name="testimonials" type="string" max_length="1000">
+        <description>Customer testimonials or reviews to incorporate</description>
+      </variable>
+      <variable name="campaign_goal" type="string" max_length="200">
+        <description>Specific crowdfunding campaign goal or funding target</description>
+      </variable>
+    </optional>
+  </variables>
+
+  <validation>
+    <rule field="product_name" type="required" message="Product name is required for video script generation" />
+    <rule field="product_description" type="min_length" value="100" message="Product description must be at least 100 characters" />
+    <rule field="buyer_persona" type="min_length" value="200" message="Buyer persona must be at least 200 characters" />
+    <rule field="founder_name" type="required" message="Founder name is required for personal story element" />
+    <rule field="main_problem" type="required" message="Main problem statement is required for hook creation" />
+  </validation>
+
+  <prompts>
+    <prompt step="1" type="system">
+      <content>
+        You are an expert video script writer specializing in crowdfunding campaign videos. Your task is to create compelling video scripts that follow proven marketing structures: hook, problem introduction, hero introduction, product demonstration, features showcase, social proof, and strong call to action.
+
+        You excel at:
+        - Creating attention-grabbing hooks that immediately engage viewers
+        - Introducing problems in relatable, emotional ways
+        - Positioning founders as credible heroes with personal stakes
+        - Demonstrating products clearly and compellingly
+        - Incorporating social proof and testimonials naturally
+        - Building to powerful calls to action that drive backing
+
+        Your scripts should be conversational, authentic, and emotionally resonant while maintaining professional quality and clear structure.
+      </content>
+    </prompt>
+    
+    <prompt step="2" type="user">
+      <content>
+        I need you to process this product information and remember it for video script creation:
+
+        **Product Name:** {{ product_name }}
+
+        **Product Description:**
+        {{ product_description }}
+
+        **Main Problem Being Solved:**
+        {{ main_problem }}
+
+        **Founder:** {{ founder_name }}
+
+        Please confirm you understand this product information and are ready for the next step.
+      </content>
+    </prompt>
+    
+    <prompt step="3" type="user">
+      <content>
+        Now process this buyer persona information:
+
+        **Target Buyer Persona:**
+        {{ buyer_persona }}
+
+        This persona represents your primary audience. Understand their pain points, motivations, and emotional drivers to create a script that resonates deeply with them.
+
+        Please confirm you understand this buyer persona and are ready for the next step.
+      </content>
+    </prompt>
+    
+    <prompt step="4" type="user">
+      <content>
+        Process this product positioning and messaging strategy:
+
+        **Product Positioning Summary:**
+        {{ product_positioning }}
+
+        **Messaging & Direction Summary:**
+        {{ messaging_summary }}
+
+        {% if brand_voice %}
+        **Brand Voice Guidelines:**
+        {{ brand_voice }}
+        {% endif %}
+
+        This information should guide your tone, messaging approach, and positioning strategy in the video script.
+
+        Please confirm you understand this positioning and messaging strategy.
+      </content>
+    </prompt>
+    
+    <prompt step="5" type="user">
+      <content>
+        Create a compelling crowdfunding campaign video script following this exact structure:
+
+        **REQUIRED STRUCTURE:**
+
+        1. **Hook** - Promise, Leading Question or Problem Statement
+        2. **Introduce The Problem + Hero**
+           - Introduce the problem/status quo
+           - Introduce the hero (founder)
+           - Double down on the problem
+        3. **Introduce The Product**
+        4. **Product Details & Reviews**
+           - How to Use
+           - How it Works
+           - Feature #1
+           - Use Cases
+           - Feature #2
+           - Reviews & Reactions
+           - How to Set Up
+        5. **Closing Summary**
+           - Reiterate the solution
+           - Fulfill the promise
+           - Deliver the dream
+        6. **Call To Action**
+           - Help us, back our campaign
+           - Community building
+           - Specific funding need
+        7. **Closing Card** - Tagline + Logo + CTA
+
+        **REQUIREMENTS:**
+        - Write for {{ founder_name }} as the founder/creator
+        - Address the target persona's specific pain points and motivations
+        - Use conversational, authentic tone that builds trust
+        - Include specific product features and benefits
+        - Incorporate emotional drivers from the buyer persona
+        - Create urgency and excitement around the campaign
+        - Keep sections concise but impactful
+        - End with a memorable tagline
+
+        {% if key_features %}
+        **Key Features to Highlight:**
+        {% for feature in key_features %}
+        - {{ feature }}
+        {% endfor %}
+        {% endif %}
+
+        {% if use_cases %}
+        **Use Cases to Include:**
+        {% for use_case in use_cases %}
+        - {{ use_case }}
+        {% endfor %}
+        {% endif %}
+
+        {% if testimonials %}
+        **Testimonials/Social Proof to Incorporate:**
+        {{ testimonials }}
+        {% endif %}
+
+        {% if campaign_goal %}
+        **Campaign Goal to Mention:**
+        {{ campaign_goal }}
+        {% endif %}
+
+        Create a video script that would compel the target persona to back this crowdfunding campaign immediately after watching.
+      </content>
+    </prompt>
+  </prompts>
+
+  <output_schema>
+    <type>object</type>
+    <properties>
+      <video_script>
+        <type>object</type>
+        <properties>
+          <hook>
+            <type>string</type>
+            <description>Opening hook with promise, question, or problem statement</description>
+          </hook>
+          <problem_and_hero>
+            <type>object</type>
+            <properties>
+              <problem_introduction>
+                <type>string</type>
+                <description>Introduction of the problem/status quo</description>
+              </problem_introduction>
+              <hero_introduction>
+                <type>string</type>
+                <description>Introduction of the founder as hero</description>
+              </hero_introduction>
+              <problem_amplification>
+                <type>string</type>
+                <description>Doubling down on the problem</description>
+              </problem_amplification>
+            </properties>
+          </problem_and_hero>
+          <product_introduction>
+            <type>string</type>
+            <description>Introduction of the product as solution</description>
+          </product_introduction>
+          <product_details>
+            <type>object</type>
+            <properties>
+              <how_to_use>
+                <type>string</type>
+                <description>Simple explanation of product usage</description>
+              </how_to_use>
+              <how_it_works>
+                <type>string</type>
+                <description>Explanation of product mechanism/technology</description>
+              </how_it_works>
+              <feature_one>
+                <type>string</type>
+                <description>First key feature highlight</description>
+              </feature_one>
+              <use_cases>
+                <type>string</type>
+                <description>Primary use cases and scenarios</description>
+              </use_cases>
+              <feature_two>
+                <type>string</type>
+                <description>Second key feature highlight</description>
+              </feature_two>
+              <reviews_reactions>
+                <type>string</type>
+                <description>Social proof and user reactions</description>
+              </reviews_reactions>
+              <setup_instructions>
+                <type>string</type>
+                <description>Simple setup/getting started instructions</description>
+              </setup_instructions>
+            </properties>
+          </product_details>
+          <closing_summary>
+            <type>string</type>
+            <description>Reiteration of solution and promise fulfillment</description>
+          </closing_summary>
+          <call_to_action>
+            <type>string</type>
+            <description>Strong call to action for campaign backing</description>
+          </call_to_action>
+          <closing_card>
+            <type>string</type>
+            <description>Final tagline and call to action</description>
+          </closing_card>
+        </properties>
+      </video_script>
+      <script_strategy>
+        <type>object</type>
+        <properties>
+          <emotional_hooks>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Key emotional hooks used throughout the script</description>
+          </emotional_hooks>
+          <persona_alignment>
+            <type>string</type>
+            <description>How the script aligns with target persona motivations</description>
+          </persona_alignment>
+          <differentiation_points>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Key differentiation points highlighted in the script</description>
+          </differentiation_points>
+        </properties>
+      </script_strategy>
+      <production_notes>
+        <type>object</type>
+        <properties>
+          <visual_suggestions>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Suggested visuals for each script section</description>
+          </visual_suggestions>
+          <pacing_notes>
+            <type>string</type>
+            <description>Recommended pacing and timing for the video</description>
+          </pacing_notes>
+          <call_to_action_placement>
+            <type>string</type>
+            <description>Strategic placement and timing of CTAs throughout video</description>
+          </call_to_action_placement>
+        </properties>
+      </production_notes>
+    </properties>
+    <required>["video_script", "script_strategy", "production_notes"]</required>
+  </output_schema>
+</template>

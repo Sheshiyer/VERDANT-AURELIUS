@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+  <metadata>
+    <name>01_market_understanding_buyer_persona</name>
+    <description>Multi-step prompt sequence for generating comprehensive buyer persona profiles with deep emotional drivers and market insights</description>
+    <stage>01</stage>
+    <category>market_understanding</category>
+    <estimated_tokens>8000</estimated_tokens>
+    <output_type>buyer_persona_profile</output_type>
+  </metadata>
+
+  <variables>
+    <validation>
+      <required>
+        <variable name="product_name" type="string" min_length="3" max_length="100"/>
+        <variable name="product_description" type="string" min_length="50" max_length="1000"/>
+        <variable name="target_demographic" type="string" min_length="20" max_length="500"/>
+        <variable name="main_challenge" type="string" min_length="10" max_length="200"/>
+        <variable name="product_unique_selling_point" type="string" min_length="20" max_length="300"/>
+        <variable name="popular_magazine_or_community" type="string" min_length="5" max_length="100"/>
+        <variable name="solution_category" type="string" min_length="5" max_length="100"/>
+      </required>
+      <optional>
+        <variable name="confidence_threshold" type="float" default="0.8"/>
+        <variable name="persona_age_range" type="string" default="25-35"/>
+        <variable name="income_range" type="string" default="$50,000-$100,000"/>
+      </optional>
+    </validation>
+  </variables>
+
+  <prompt_sequence>
+    <system_prompt>
+      <content>
+        You are a world-class marketing analyst with meticulous attention to detail, specializing in buyer persona development for crowdfunding campaigns. Your expertise lies in uncovering deep emotional drivers and psychological motivations that influence purchasing decisions.
+
+        You excel at:
+        - Creating comprehensive demographic and psychographic profiles
+        - Identifying pain points and failed solutions
+        - Understanding emotional triggers and motivations
+        - Developing actionable insights for marketing strategy
+        - Using conversational, relatable language that resonates with target audiences
+
+        Your analysis should be analytical, detailed, and actionable, providing insights that can be directly applied to marketing strategy development.
+      </content>
+    </system_prompt>
+
+    <user_prompts>
+      <prompt step="1" type="persona_foundation">
+        <content>
+          Assume the role of a world-class marketing analyst with meticulous attention to detail.
+
+          Perform the following action: Construct a comprehensive buyer persona profile.
+
+          Your objective is: To understand the ideal customer for {{ product_name }}. {{ product_description }}
+
+          The response should contain the following key elements:
+          Demographics, psychographics, main challenges, values, and motivations of the typical buyer, who is usually {{ target_demographic }}. The profile should focus on key emotional drivers that would influence this buyer's decision to purchase the product. Please also provide a real name for this persona so it's easy for us to refer to it going forward.
+
+          The communication style should be: Analytical, detailed, and actionable to provide insight that can be directly applied to the product's marketing strategy.
+
+          Intended for: The creator of {{ product_name }}
+        </content>
+      </prompt>
+
+      <prompt step="2" type="failed_solutions">
+        <content>
+          As someone who's struggled with {{ main_challenge }}, what are some other previous methods [PERSONA_NAME] has likely tried in the past? List their likely frustrations with each of these methods. Write those frustrations as quotes coming from [PERSONA_NAME].
+        </content>
+      </prompt>
+
+      <prompt step="3" type="solution_analysis">
+        <content>
+          Now, explain to [PERSONA_NAME] (in the tone of a trusted friend) why each of those solutions they tried likely failed them. Because those methods didn't directly address the real root cause of [PERSONA_NAME]'s {{ main_challenge }}. Instead, [PERSONA_NAME] needs to try something new: {{ product_unique_selling_point }}
+        </content>
+      </prompt>
+
+      <prompt step="4" type="sound_bites">
+        <content>
+          Now, in the tone of a trusted friend, turn that text into a series of short sound bites explaining why those different methods failed to deliver the results [PERSONA_NAME] wanted. I want short quotes for each of the failed methods.
+        </content>
+      </prompt>
+
+      <prompt step="5" type="casual_tone">
+        <content>
+          Rewrite those soundbites using a more casual, informal tone. Like they were coming from a writer at {{ popular_magazine_or_community }}.
+        </content>
+      </prompt>
+
+      <prompt step="6" type="ideal_outcomes">
+        <content>
+          OK, now that [PERSONA_NAME] knows the importance of {{ product_unique_selling_point }}. Imagine that they meet a magic genie that can create the perfect {{ solution_category }} that actually addresses and solves this issue. In this idealistic scenario, list 20 outcomes [PERSONA_NAME] would want this new {{ solution_category }} to bring them.
+        </content>
+      </prompt>
+
+      <prompt step="7" type="avoidance_list">
+        <content>
+          Great, now in this ideal scenario, list 20 things [PERSONA_NAME] DOESN'T want to have to do in order to get all these amazing results. Be specific.
+        </content>
+      </prompt>
+
+      <prompt step="8" type="avoidance_quotes">
+        <content>
+          Great, now give me direct quotes from [PERSONA_NAME] talking about how he doesn't want to do any of these things.
+        </content>
+      </prompt>
+
+      <prompt step="9" type="emotional_outcomes">
+        <content>
+          Assuming the genie granted [PERSONA_NAME] all of these wishes, in what specific ways does he imagine it would impact his life? Let's say they had {{ solution_category }} to {{ main_challenge }}. How would it affect his life? What would he be able to do? Remember, this is [PERSONA_NAME]'s dream scenario. His wildest imagination. We're looking for key emotional drivers. List 15-20 specific emotional outcomes.
+        </content>
+      </prompt>
+
+      <prompt step="10" type="comprehensive_summary">
+        <content>
+          Now, take everything you've learned about this buyer persona, [PERSONA_NAME], and write me a comprehensive, detailed summary of all relevant details.
+
+          I want this summary to be something I can send to you (ChatGPT). So that you can help me write effective advertising materials targeting personas like [PERSONA_NAME]. Advertising materials such as ads, emails, sales letters, video scripts, etc.
+
+          This summary must include all the deep emotional drivers that inspire people like [PERSONA_NAME] into taking action. Include all relevant details, quotes. Remember this summary is designed to give you (ChatGPT) the best possible context about this market. Make the summary extremely comprehensive.
+        </content>
+      </prompt>
+    </user_prompts>
+  </prompt_sequence>
+
+  <output_schema>
+    <type>object</type>
+    <properties>
+      <persona_profile>
+        <type>object</type>
+        <properties>
+          <name>
+            <type>string</type>
+            <description>Real name for the persona</description>
+          </name>
+          <demographics>
+            <type>object</type>
+            <properties>
+              <age_range>
+                <type>string</type>
+              </age_range>
+              <gender>
+                <type>string</type>
+              </gender>
+              <education>
+                <type>string</type>
+              </education>
+              <income>
+                <type>string</type>
+              </income>
+              <location>
+                <type>string</type>
+              </location>
+            </properties>
+          </demographics>
+          <psychographics>
+            <type>object</type>
+            <properties>
+              <personality>
+                <type>string</type>
+              </personality>
+              <interests>
+                <type>array</type>
+                <items>
+                  <type>string</type>
+                </items>
+              </interests>
+              <lifestyle>
+                <type>string</type>
+              </lifestyle>
+            </properties>
+          </psychographics>
+          <main_challenges>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+          </main_challenges>
+          <values_and_motivations>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+          </values_and_motivations>
+          <emotional_drivers>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+          </emotional_drivers>
+        </properties>
+      </persona_profile>
+      <failed_solutions>
+        <type>array</type>
+        <items>
+          <type>object</type>
+          <properties>
+            <method>
+              <type>string</type>
+            </method>
+            <frustration_quote>
+              <type>string</type>
+            </frustration_quote>
+            <why_it_failed>
+              <type>string</type>
+            </why_it_failed>
+            <sound_bite>
+              <type>string</type>
+            </sound_bite>
+            <casual_sound_bite>
+              <type>string</type>
+            </casual_sound_bite>
+          </properties>
+        </items>
+      </failed_solutions>
+      <ideal_outcomes>
+        <type>array</type>
+        <items>
+          <type>string</type>
+        </items>
+        <minItems>20</minItems>
+        <maxItems>20</maxItems>
+      </ideal_outcomes>
+      <avoidance_list>
+        <type>array</type>
+        <items>
+          <type>object</type>
+          <properties>
+            <avoidance>
+              <type>string</type>
+            </avoidance>
+            <quote>
+              <type>string</type>
+            </quote>
+          </properties>
+        </items>
+        <minItems>20</minItems>
+        <maxItems>20</maxItems>
+      </avoidance_list>
+      <emotional_outcomes>
+        <type>array</type>
+        <items>
+          <type>object</type>
+          <properties>
+            <emotion>
+              <type>string</type>
+            </emotion>
+            <description>
+              <type>string</type>
+            </description>
+            <quote>
+              <type>string</type>
+            </quote>
+          </properties>
+        </items>
+        <minItems>15</minItems>
+        <maxItems>20</maxItems>
+      </emotional_outcomes>
+      <comprehensive_summary>
+        <type>object</type>
+        <properties>
+          <overview>
+            <type>string</type>
+          </overview>
+          <key_insights>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+          </key_insights>
+          <marketing_recommendations>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+          </marketing_recommendations>
+          <emotional_triggers>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+          </emotional_triggers>
+        </properties>
+      </comprehensive_summary>
+      <metadata>
+        <type>object</type>
+        <properties>
+          <confidence_score>
+            <type>number</type>
+            <minimum>0</minimum>
+            <maximum>1</maximum>
+          </confidence_score>
+          <research_depth>
+            <type>string</type>
+            <enum>["surface", "moderate", "deep", "comprehensive"]</enum>
+          </research_depth>
+          <persona_archetype>
+            <type>string</type>
+          </persona_archetype>
+        </properties>
+      </metadata>
+    </properties>
+    <required>["persona_profile", "failed_solutions", "ideal_outcomes", "avoidance_list", "emotional_outcomes", "comprehensive_summary"]</required>
+  </output_schema>
+
+  <execution_notes>
+    <note>This template requires 10 sequential prompts to build a comprehensive buyer persona</note>
+    <note>Each step builds upon the previous responses, creating deeper psychological insights</note>
+    <note>The persona name should be carried forward through all prompts after step 1</note>
+    <note>Focus on emotional drivers and psychological motivations throughout the process</note>
+    <note>Ensure quotes feel authentic and relatable to the target demographic</note>
+  </execution_notes>
+</template>

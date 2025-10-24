@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+  <metadata>
+    <name>Campaign Page Copy Generation</name>
+    <description>Generates comprehensive Kickstarter-style campaign page copy with product details, features, benefits, and compelling messaging</description>
+    <stage>05</stage>
+    <category>campaign_messaging</category>
+    <subcategory>campaign_page</category>
+    <estimated_tokens>8000</estimated_tokens>
+    <complexity>high</complexity>
+    <output_type>structured_campaign_copy</output_type>
+  </metadata>
+
+  <variables>
+    <required>
+      <variable name="product_name" type="string" max_length="100">
+        <description>Name of the product for the campaign</description>
+        <example>GameGuardian Board Game Backpack</example>
+      </variable>
+      <variable name="product_description" type="string" max_length="500">
+        <description>Detailed description of the product and its core value proposition</description>
+        <example>High-quality, water-resistant board game backpack designed specifically for passionate gamers</example>
+      </variable>
+      <variable name="buyer_persona" type="object">
+        <description>Complete buyer persona profile including demographics, psychographics, challenges, and emotional drivers</description>
+        <required_fields>name, age_range, income, challenges, emotional_drivers, ideal_scenario</required_fields>
+      </variable>
+      <variable name="product_positioning" type="object">
+        <description>Product positioning summary including differentiation, brand credibility, and core values</description>
+        <required_fields>unique_features, differentiation, brand_credibility, emotional_connection</required_fields>
+      </variable>
+      <variable name="messaging_summary" type="object">
+        <description>Messaging and direction summary including product pitch, features, benefits, and competitive analysis</description>
+        <required_fields>product_pitch, features_benefits, use_cases, value_propositions, competitive_analysis</required_fields>
+      </variable>
+      <variable name="founder_name" type="string" max_length="100">
+        <description>Name of the founder or key team member</description>
+        <example>Joe</example>
+      </variable>
+      <variable name="expected_delivery" type="string" max_length="50">
+        <description>Expected delivery timeframe for the campaign</description>
+        <example>April 2024</example>
+      </variable>
+    </required>
+    <optional>
+      <variable name="brand_voice" type="object">
+        <description>Brand voice and tone guidelines for consistent messaging</description>
+      </variable>
+      <variable name="product_dimensions" type="string" max_length="200">
+        <description>Physical dimensions of the product</description>
+        <example>13" x 7.9" x 19.7" (330 mm x 200 mm x 500 mm)</example>
+      </variable>
+      <variable name="key_features" type="array">
+        <description>List of key product features to highlight</description>
+      </variable>
+      <variable name="press_mentions" type="array">
+        <description>List of press outlets or publications that have featured the product</description>
+      </variable>
+      <variable name="sustainability_message" type="string" max_length="300">
+        <description>Environmental or sustainability messaging for the product</description>
+      </variable>
+    </optional>
+  </variables>
+
+  <validation>
+    <rule field="product_name" type="length" min="5" max="100" />
+    <rule field="product_description" type="length" min="50" max="500" />
+    <rule field="buyer_persona" type="required_fields" fields="name,age_range,challenges,emotional_drivers" />
+    <rule field="product_positioning" type="required_fields" fields="unique_features,differentiation" />
+    <rule field="messaging_summary" type="required_fields" fields="product_pitch,features_benefits" />
+    <rule field="founder_name" type="length" min="2" max="100" />
+    <rule field="expected_delivery" type="length" min="5" max="50" />
+  </validation>
+
+  <prompt_sequence>
+    <step number="1">
+      <instruction>
+        Process the product information and understand the core value proposition:
+
+        Product Name: {{ product_name }}
+        Product Description: {{ product_description }}
+        Expected Delivery: {{ expected_delivery }}
+        Founder: {{ founder_name }}
+
+        {% if product_dimensions %}
+        Product Dimensions: {{ product_dimensions }}
+        {% endif %}
+
+        {% if key_features %}
+        Key Features:
+        {% for feature in key_features %}
+        - {{ feature }}
+        {% endfor %}
+        {% endif %}
+
+        Analyze this product information and prepare to create compelling campaign copy that highlights the unique value proposition and appeals to the target audience.
+      </instruction>
+    </step>
+
+    <step number="2">
+      <instruction>
+        Process the buyer persona to understand the target audience:
+
+        Buyer Persona: {{ buyer_persona.name }}
+        Age Range: {{ buyer_persona.age_range }}
+        {% if buyer_persona.income %}Income: {{ buyer_persona.income }}{% endif %}
+
+        Key Challenges:
+        {% for challenge in buyer_persona.challenges %}
+        - {{ challenge }}
+        {% endfor %}
+
+        Emotional Drivers:
+        {% for driver in buyer_persona.emotional_drivers %}
+        - {{ driver }}
+        {% endfor %}
+
+        {% if buyer_persona.ideal_scenario %}
+        Ideal Scenario: {{ buyer_persona.ideal_scenario }}
+        {% endif %}
+
+        Understand how to speak directly to this persona's needs, challenges, and aspirations in the campaign copy.
+      </instruction>
+    </step>
+
+    <step number="3">
+      <instruction>
+        Process the product positioning and messaging strategy:
+
+        Product Positioning:
+        Unique Features: {{ product_positioning.unique_features }}
+        Differentiation: {{ product_positioning.differentiation }}
+        {% if product_positioning.brand_credibility %}Brand Credibility: {{ product_positioning.brand_credibility }}{% endif %}
+        {% if product_positioning.emotional_connection %}Emotional Connection: {{ product_positioning.emotional_connection }}{% endif %}
+
+        Messaging Summary:
+        Product Pitch: {{ messaging_summary.product_pitch }}
+        
+        Features & Benefits:
+        {{ messaging_summary.features_benefits }}
+
+        Use Cases:
+        {{ messaging_summary.use_cases }}
+
+        Value Propositions:
+        {{ messaging_summary.value_propositions }}
+
+        {% if messaging_summary.competitive_analysis %}
+        Competitive Analysis:
+        {{ messaging_summary.competitive_analysis }}
+        {% endif %}
+
+        Use this positioning to create messaging that differentiates the product and resonates emotionally with the target audience.
+      </instruction>
+    </step>
+
+    <step number="4">
+      <instruction>
+        {% if brand_voice %}
+        Apply the brand voice and tone guidelines:
+
+        Brand Voice: {{ brand_voice }}
+
+        Ensure the campaign copy reflects this voice consistently throughout all sections.
+        {% else %}
+        Apply a friendly, enthusiastic, and knowledgeable tone that echoes the voice of a fellow passionate enthusiast. This voice should reflect a deep understanding of the target community culture, use community-specific language, and convey genuine excitement about the product category. Display empathy towards the unique challenges the target audience faces, offering solutions that resonate with their specific needs and aspirations.
+        {% endif %}
+      </instruction>
+    </step>
+
+    <step number="5">
+      <instruction>
+        Create a comprehensive Kickstarter-style campaign page copy following this exact structure and style:
+
+        **REQUIREMENTS:**
+        1. Use an enthusiastic, community-focused tone that speaks as a fellow enthusiast
+        2. Include specific callouts to the target persona's challenges and emotional drivers
+        3. Structure the copy with clear sections: hero, benefits, features, specifications, team, delivery
+        4. Use community-specific language and terminology
+        5. Include placeholder sections for images, videos, and graphics
+        6. Make it feel like a conversation between friends who share the same passion
+        7. Address potential objections and concerns proactively
+        8. Include social proof and credibility elements
+        9. End with shipping, team, and risk/challenges sections
+
+        **STRUCTURE TO FOLLOW:**
+        - Project title with compelling tagline
+        - Hero section with main value proposition
+        - Key benefits (4-5 bullet points)
+        - Main feature showcase with gif placeholder
+        - Community engagement section
+        - Press mentions section (use provided or create relevant ones)
+        - Product variations/options
+        - Quality components breakdown
+        - Customization options
+        - Key differentiating features
+        - Technical specifications
+        - Prototype demonstration section
+        - Expected delivery
+        - Shipping information
+        - Sustainability/social impact (if applicable)
+        - Meet the team section
+        - Social media section
+        - Risks and challenges section
+
+        Generate campaign copy that would pass the test of being written by the same author as other successful crowdfunding campaigns in this category.
+      </instruction>
+    </step>
+  </prompt_sequence>
+
+  <output_schema>
+    <type>object</type>
+    <properties>
+      <campaign_copy>
+        <type>object</type>
+        <properties>
+          <project_title>
+            <type>string</type>
+            <description>Compelling project title with tagline</description>
+          </project_title>
+          <project_description>
+            <type>string</type>
+            <description>Brief project description for campaign header</description>
+          </project_description>
+          <hero_section>
+            <type>string</type>
+            <description>Main hero section with value proposition and key benefits</description>
+          </hero_section>
+          <key_benefits>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>4-5 key benefit statements</description>
+          </key_benefits>
+          <main_features>
+            <type>string</type>
+            <description>Main feature showcase section with placeholders for media</description>
+          </main_features>
+          <community_engagement>
+            <type>string</type>
+            <description>Section engaging the community and encouraging participation</description>
+          </community_engagement>
+          <press_mentions>
+            <type>string</type>
+            <description>Press and media mentions section</description>
+          </press_mentions>
+          <product_options>
+            <type>string</type>
+            <description>Product variations and options section</description>
+          </product_options>
+          <quality_components>
+            <type>string</type>
+            <description>Quality and craftsmanship section</description>
+          </quality_components>
+          <customization>
+            <type>string</type>
+            <description>Customization and personalization options</description>
+          </customization>
+          <key_differentiators>
+            <type>string</type>
+            <description>Key differentiating features and benefits</description>
+          </key_differentiators>
+          <specifications>
+            <type>string</type>
+            <description>Technical specifications and fine print</description>
+          </specifications>
+          <prototype_demo>
+            <type>string</type>
+            <description>Prototype demonstration section with video placeholders</description>
+          </prototype_demo>
+          <delivery_info>
+            <type>string</type>
+            <description>Expected delivery and shipping information</description>
+          </delivery_info>
+          <sustainability>
+            <type>string</type>
+            <description>Sustainability or social impact section (if applicable)</description>
+          </sustainability>
+          <team_section>
+            <type>string</type>
+            <description>Meet the team section</description>
+          </team_section>
+          <social_media>
+            <type>string</type>
+            <description>Social media section</description>
+          </social_media>
+          <risks_challenges>
+            <type>string</type>
+            <description>Risks and challenges section</description>
+          </risks_challenges>
+        </properties>
+        <required>["project_title", "project_description", "hero_section", "key_benefits", "main_features", "specifications", "delivery_info", "team_section", "risks_challenges"]</required>
+      </campaign_copy>
+      <copywriting_strategy>
+        <type>object</type>
+        <properties>
+          <tone_analysis>
+            <type>string</type>
+            <description>Analysis of the tone and voice used</description>
+          </tone_analysis>
+          <persona_targeting>
+            <type>string</type>
+            <description>How the copy targets the specific buyer persona</description>
+          </persona_targeting>
+          <emotional_hooks>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Key emotional hooks used throughout the copy</description>
+          </emotional_hooks>
+          <community_language>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Community-specific terms and language used</description>
+          </community_language>
+        </properties>
+        <required>["tone_analysis", "persona_targeting", "emotional_hooks"]</required>
+      </copywriting_strategy>
+      <performance_notes>
+        <type>object</type>
+        <properties>
+          <strengths>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Key strengths of the campaign copy</description>
+          </strengths>
+          <optimization_suggestions>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Suggestions for further optimization</description>
+          </optimization_suggestions>
+          <conversion_elements>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Elements designed to drive conversions</description>
+          </conversion_elements>
+        </properties>
+        <required>["strengths", "conversion_elements"]</required>
+      </performance_notes>
+    </properties>
+    <required>["campaign_copy", "copywriting_strategy", "performance_notes"]</required>
+  </output_schema>
+</template>

@@ -1,0 +1,296 @@
+<prompt_sequence stage="02-product-detailing" name="Product Detailing & Positioning">
+  <description>
+    Transform product features into compelling benefits through persona-specific positioning,
+    competitive differentiation, and value architecture development.
+  </description>
+
+  <context_requirements>
+    <foundation_context>{{ foundation_data | tojson }}</foundation_context>
+    <market_context>{{ market_data | tojson }}</market_context>
+    <user_inputs>{{ user_inputs | tojson }}</user_inputs>
+  </context_requirements>
+
+  <prompt name="feature_inventory" order="1">
+    <instruction>
+      Create a comprehensive inventory of {{ product_name }}'s features, capabilities, and specifications.
+      Focus on both functional and emotional attributes that differentiate this product.
+    </instruction>
+    
+    <context_variables>
+      <product_name>{{ product_name }}</product_name>
+      <product_description>{{ product_description }}</product_description>
+      <product_category>{{ product_category }}</product_category>
+      <foundation_insights>{{ foundation_data.brand_dna | tojson }}</foundation_insights>
+    </context_variables>
+    
+    <expected_output>
+      {
+        "functional_features": [
+          {
+            "feature_name": "string",
+            "description": "string",
+            "technical_specs": "string",
+            "uniqueness_score": "1-10"
+          }
+        ],
+        "emotional_attributes": [
+          {
+            "attribute_name": "string",
+            "emotional_impact": "string",
+            "target_feeling": "string"
+          }
+        ],
+        "design_elements": [
+          {
+            "element_name": "string",
+            "purpose": "string",
+            "user_benefit": "string"
+          }
+        ]
+      }
+    </expected_output>
+  </prompt>
+
+  <prompt name="benefit_mapping" order="2">
+    <instruction>
+      Transform each feature into specific benefits for each primary persona.
+      Use the "So What?" test - for each feature, ask "So what does this mean for [Persona]?"
+    </instruction>
+    
+    <context_variables>
+      <personas>{{ market_data.primary_personas | tojson }}</personas>
+      <features>{{ previous_output.feature_inventory | tojson }}</features>
+    </context_variables>
+    
+    <dependencies>
+      <requires>feature_inventory</requires>
+    </dependencies>
+    
+    <expected_output>
+      {
+        "persona_benefit_matrix": {
+          "[persona_name]": {
+            "functional_benefits": [
+              {
+                "feature": "string",
+                "benefit": "string",
+                "impact_level": "high|medium|low",
+                "pain_point_addressed": "string"
+              }
+            ],
+            "emotional_benefits": [
+              {
+                "feature": "string",
+                "emotional_benefit": "string",
+                "feeling_created": "string",
+                "psychological_driver": "string"
+              }
+            ],
+            "social_benefits": [
+              {
+                "feature": "string",
+                "social_benefit": "string",
+                "status_enhancement": "string"
+              }
+            ]
+          }
+        }
+      }
+    </expected_output>
+  </prompt>
+
+  <prompt name="competitive_positioning" order="3">
+    <instruction>
+      Position {{ product_name }} against competitors by identifying unique value propositions
+      and competitive advantages. Focus on what makes this product distinctly better.
+    </instruction>
+    
+    <context_variables>
+      <competitors>{{ market_data.competitor_landscape | tojson }}</competitors>
+      <benefits>{{ previous_output.benefit_mapping | tojson }}</benefits>
+      <market_gaps>{{ foundation_data.market_analysis.gaps | tojson }}</market_gaps>
+    </context_variables>
+    
+    <dependencies>
+      <requires>benefit_mapping</requires>
+    </dependencies>
+    
+    <expected_output>
+      {
+        "competitive_advantages": [
+          {
+            "advantage": "string",
+            "competitor_weakness": "string",
+            "our_strength": "string",
+            "proof_points": ["string"],
+            "messaging_angle": "string"
+          }
+        ],
+        "positioning_statements": {
+          "primary": "string",
+          "persona_specific": {
+            "[persona_name]": "string"
+          }
+        },
+        "differentiation_matrix": {
+          "feature_comparison": {
+            "[feature_name]": {
+              "us": "string",
+              "competitor_1": "string",
+              "competitor_2": "string",
+              "advantage": "string"
+            }
+          }
+        }
+      }
+    </expected_output>
+  </prompt>
+
+  <prompt name="value_architecture" order="4">
+    <instruction>
+      Create a hierarchical value architecture that organizes benefits from functional to transformational.
+      Build the value ladder that shows how features create outcomes that deliver transformation.
+    </instruction>
+    
+    <context_variables>
+      <benefits>{{ previous_output.benefit_mapping | tojson }}</benefits>
+      <positioning>{{ previous_output.competitive_positioning | tojson }}</positioning>
+      <personas>{{ market_data.primary_personas | tojson }}</personas>
+    </context_variables>
+    
+    <dependencies>
+      <requires>competitive_positioning</requires>
+    </dependencies>
+    
+    <expected_output>
+      {
+        "value_hierarchy": {
+          "functional_value": {
+            "description": "string",
+            "benefits": ["string"],
+            "proof_points": ["string"]
+          },
+          "emotional_value": {
+            "description": "string",
+            "benefits": ["string"],
+            "emotional_outcomes": ["string"]
+          },
+          "life_changing_value": {
+            "description": "string",
+            "transformation": "string",
+            "long_term_impact": "string"
+          }
+        },
+        "value_propositions": {
+          "primary_value_prop": "string",
+          "supporting_props": ["string"],
+          "persona_specific": {
+            "[persona_name]": {
+              "headline": "string",
+              "subheadline": "string",
+              "key_benefits": ["string"]
+            }
+          }
+        }
+      }
+    </expected_output>
+  </prompt>
+
+  <prompt name="messaging_framework" order="5">
+    <instruction>
+      Synthesize all insights into a comprehensive messaging framework that can guide
+      all future communications. Create the master messaging architecture.
+    </instruction>
+    
+    <context_variables>
+      <value_architecture>{{ previous_output.value_architecture | tojson }}</value_architecture>
+      <positioning>{{ previous_output.competitive_positioning | tojson }}</positioning>
+      <personas>{{ market_data.primary_personas | tojson }}</personas>
+      <brand_voice>{{ foundation_data.brand_dna.voice | tojson }}</brand_voice>
+    </context_variables>
+    
+    <dependencies>
+      <requires>value_architecture</requires>
+    </dependencies>
+    
+    <expected_output>
+      {
+        "core_messaging": {
+          "brand_promise": "string",
+          "mission_statement": "string",
+          "vision_statement": "string",
+          "core_values": ["string"]
+        },
+        "messaging_pillars": [
+          {
+            "pillar_name": "string",
+            "core_message": "string",
+            "supporting_messages": ["string"],
+            "proof_points": ["string"],
+            "persona_relevance": {
+              "[persona_name]": "high|medium|low"
+            }
+          }
+        ],
+        "message_hierarchy": {
+          "primary_message": "string",
+          "secondary_messages": ["string"],
+          "supporting_messages": ["string"]
+        },
+        "tone_guidelines": {
+          "voice_attributes": ["string"],
+          "communication_style": "string",
+          "language_preferences": ["string"],
+          "avoid_list": ["string"]
+        }
+      }
+    </expected_output>
+  </prompt>
+
+  <validation_gates>
+    <gate name="feature_completeness" stage="after_feature_inventory">
+      <criteria>
+        <criterion>All major product features documented</criterion>
+        <criterion>Emotional attributes identified</criterion>
+        <criterion>Design elements catalogued</criterion>
+        <criterion>Uniqueness scores assigned</criterion>
+      </criteria>
+    </gate>
+    
+    <gate name="benefit_clarity" stage="after_benefit_mapping">
+      <criteria>
+        <criterion>Benefits clearly differentiated from features</criterion>
+        <criterion>Persona-specific benefits identified</criterion>
+        <criterion>Pain points explicitly addressed</criterion>
+        <criterion>Emotional and social benefits included</criterion>
+      </criteria>
+    </gate>
+    
+    <gate name="competitive_differentiation" stage="after_competitive_positioning">
+      <criteria>
+        <criterion>Clear competitive advantages identified</criterion>
+        <criterion>Positioning statements are distinctive</criterion>
+        <criterion>Proof points support claims</criterion>
+        <criterion>Messaging angles are compelling</criterion>
+      </criteria>
+    </gate>
+    
+    <gate name="value_coherence" stage="after_value_architecture">
+      <criteria>
+        <criterion>Value hierarchy is logical and progressive</criterion>
+        <criterion>Transformational value is aspirational</criterion>
+        <criterion>Value propositions are persona-specific</criterion>
+        <criterion>Benefits ladder is complete</criterion>
+      </criteria>
+    </gate>
+    
+    <gate name="messaging_consistency" stage="after_messaging_framework">
+      <criteria>
+        <criterion>All messaging aligns with brand voice</criterion>
+        <criterion>Pillars support core positioning</criterion>
+        <criterion>Tone guidelines are actionable</criterion>
+        <criterion>Message hierarchy is clear</criterion>
+      </criteria>
+    </gate>
+  </validation_gates>
+</prompt_sequence>

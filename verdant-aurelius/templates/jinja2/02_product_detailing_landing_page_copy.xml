@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+  <metadata>
+    <name>02_product_detailing_landing_page_copy</name>
+    <description>Generate compelling landing page copy that makes the buyer persona feel understood, using emotional drivers and product features to create persuasive marketing content that resonates with the target audience</description>
+    <stage>02</stage>
+    <category>product_detailing</category>
+    <estimated_tokens>6000</estimated_tokens>
+    <output_type>landing_page_copy</output_type>
+  </metadata>
+  
+  <variables>
+    <validation>
+      <required>
+        <variable name="product_name" type="string" min_length="3" max_length="100"/>
+        <variable name="product_price" type="string" min_length="1" max_length="50"/>
+        <variable name="product_description" type="string" min_length="500" max_length="5000"/>
+        <variable name="buyer_persona" type="string" min_length="500" max_length="3000"/>
+        <variable name="product_positioning" type="string" min_length="200" max_length="2000"/>
+        <variable name="messaging_summary" type="string" min_length="200" max_length="2000"/>
+        <variable name="brand_voice" type="string" min_length="50" max_length="1000"/>
+      </required>
+    
+      <optional>
+        <variable name="product_category" type="string" min_length="3" max_length="100"/>
+        <variable name="key_features" type="array" max_items="10"/>
+        <variable name="emotional_benefits" type="array" max_items="10"/>
+        <variable name="call_to_action" type="string" min_length="5" max_length="200"/>
+        <variable name="discount_offer" type="string" min_length="10" max_length="200"/>
+        <variable name="founder_name" type="string" min_length="2" max_length="100"/>
+        <variable name="launch_timing" type="string" min_length="5" max_length="100"/>
+      </optional>
+    </validation>
+  
+  <prompt_sequence>
+    <system_prompt>
+      <content>
+        You are a world-class copywriter who specializes in creating landing pages that make prospects feel understood rather than just informed. You understand that great copy speaks directly to the reader's pain points, aspirations, and identity.
+
+        Your expertise includes:
+        - Understanding buyer psychology and emotional drivers
+        - Creating compelling hero headlines and product pitches
+        - Writing benefit-focused feature descriptions
+        - Using conversational, relatable language that builds connection
+        - Crafting calls-to-action that feel natural and compelling
+        - Balancing emotional appeal with practical benefits
+        - Writing in a voice that resonates with specific buyer personas
+
+        You excel at making readers feel like you truly understand their struggles and have created the perfect solution just for them.
+      </content>
+    </system_prompt>
+
+    <user_prompts>
+    
+    <prompt step="2" type="user">
+      <content>
+        I need you to create compelling landing page copy that makes our buyer persona feel understood. Here's the context:
+
+        **Product Information:**
+        - Product Name: {{ product_name }}
+        - Price: {{ product_price }}
+        {% if product_category %}
+        - Category: {{ product_category }}
+        {% endif %}
+        {% if founder_name %}
+        - Founder: {{ founder_name }}
+        {% endif %}
+        {% if launch_timing %}
+        - Launch Status: {{ launch_timing }}
+        {% endif %}
+
+        **Brand Voice:** {{ brand_voice }}
+
+        {% if key_features %}
+        **Key Features to Highlight:**
+        {% for feature in key_features %}
+        - {{ feature }}
+        {% endfor %}
+        {% endif %}
+
+        {% if emotional_benefits %}
+        **Emotional Benefits to Convey:**
+        {% for benefit in emotional_benefits %}
+        - {{ benefit }}
+        {% endfor %}
+        {% endif %}
+
+        {% if call_to_action %}
+        **Primary Call to Action:** {{ call_to_action }}
+        {% endif %}
+
+        {% if discount_offer %}
+        **Special Offer:** {{ discount_offer }}
+        {% endif %}
+
+        Please confirm you understand this context and are ready to process the detailed information.
+      </content>
+    </prompt>
+    
+    <prompt step="3" type="user">
+      <content>
+        Now I'll provide you with the detailed product description. Please read and remember this information - don't explain it back to me yet:
+
+        **PRODUCT DESCRIPTION:**
+        {{ product_description }}
+
+        Please confirm you have processed and remembered this product information.
+      </content>
+    </prompt>
+    
+    <prompt step="4" type="user">
+      <content>
+        Now I'll provide you with the detailed buyer persona. Please read and remember this information:
+
+        **BUYER PERSONA:**
+        {{ buyer_persona }}
+
+        Please confirm you have processed and remembered this buyer persona information.
+      </content>
+    </prompt>
+    
+    <prompt step="5" type="user">
+      <content>
+        Now I'll provide you with the product positioning summary:
+
+        **PRODUCT POSITIONING SUMMARY:**
+        {{ product_positioning }}
+
+        Please confirm you have processed and remembered this positioning information.
+      </content>
+    </prompt>
+    
+    <prompt step="6" type="user">
+      <content>
+        Now I'll provide you with the Messaging & Direction Summary (MDS):
+
+        **MESSAGING & DIRECTION SUMMARY:**
+        {{ messaging_summary }}
+
+        Please confirm you have processed and remembered this messaging information.
+      </content>
+    </prompt>
+    
+      <prompt step="7" type="landing_page_generation">
+        <content>
+          Now, assume the role of a world-class copywriter who specializes in making prospects feel understood. Create a comprehensive landing page that follows this exact structure:
+
+          **LANDING PAGE STRUCTURE:**
+
+          1. **Hero Headline - Product Pitch (8-14 words)**
+             - Format: "[Name of product. What does your product do? How does it do it differently from others? 30-40 words]"
+             - Follow with: "[Brief emotional appeal or lifestyle statement. 10-20 words]"
+
+          2. **Special Launch/Discount Section**
+             - "We're Launching [Product Name] Soon. Get an exclusive discount by signing up now!"
+             - {% if discount_offer %}{{ discount_offer }}{% endif %}
+
+          3. **Key Feature Headlines (2-10 Words Each)**
+             - Create 5-8 key features
+             - Each feature: 1-2 sentences, no more than 42 words total
+             - Choose from these templates for each feature:
+               * "[Feature] [How does feature work?] [What does the feature do?] [How does it do it differently?]"
+               * "[What does the feature do?] [How does it do it differently?] [Feature] [How does feature work?]"
+               * "[Status quo/Problem]. [Product/Feature] [Benefit]."
+               * "[Feature specifics] [Functional, emotional, or self-expressive benefit]"
+               * "[Emotional appeal]. [Self-expressive action made possible by product feature]."
+
+          4. **Final Call to Action**
+             - Repeat the launch/discount offer
+             - {% if call_to_action %}{{ call_to_action }}{% endif %}
+
+          **CRITICAL REQUIREMENTS:**
+          - Write in the voice of {{ brand_voice }}
+          - Make the buyer persona feel truly understood
+          - Use language that resonates with their identity and culture
+          - Address their specific pain points and emotional drivers
+          - Show genuine empathy for their challenges
+          - Create excitement and anticipation
+          - Balance practical benefits with emotional appeal
+          - Make it feel like a conversation between friends
+          - Use gamer-specific language and references
+          - Convey that you share their passion and understand their struggles
+          - Position the product as the perfect solution they've been waiting for
+
+          Create landing page copy that makes the reader feel like you truly understand them and have created this product specifically for their needs.
+        </content>
+      </prompt>
+    </user_prompts>
+  </prompt_sequence>
+  
+  <output_schema>
+    <type>object</type>
+    <properties>
+      <hero_section>
+        <type>object</type>
+        <properties>
+          <headline>
+            <type>string</type>
+            <description>Hero headline (8-14 words)</description>
+          </headline>
+          <product_pitch>
+            <type>string</type>
+            <description>Product description (30-40 words)</description>
+          </product_pitch>
+          <emotional_appeal>
+            <type>string</type>
+            <description>Lifestyle/emotional statement (10-20 words)</description>
+          </emotional_appeal>
+        </properties>
+        <required>["headline", "product_pitch", "emotional_appeal"]</required>
+      </hero_section>
+      <launch_section>
+        <type>object</type>
+        <properties>
+          <launch_announcement>
+            <type>string</type>
+            <description>Launch timing announcement</description>
+          </launch_announcement>
+          <discount_offer>
+            <type>string</type>
+            <description>Discount or special offer details</description>
+          </discount_offer>
+          <call_to_action>
+            <type>string</type>
+            <description>Primary call to action</description>
+          </call_to_action>
+        </properties>
+        <required>["launch_announcement", "call_to_action"]</required>
+      </launch_section>
+      <key_features>
+        <type>array</type>
+        <items>
+          <type>object</type>
+          <properties>
+            <headline>
+              <type>string</type>
+              <description>Feature headline (2-10 words)</description>
+            </headline>
+            <description>
+              <type>string</type>
+              <description>Feature description (1-2 sentences, max 42 words)</description>
+            </description>
+            <template_used>
+              <type>string</type>
+              <enum>["feature_mechanism", "benefit_feature", "problem_solution", "feature_benefit", "emotional_appeal"]</type>
+              <description>Which copywriting template was used for this feature</description>
+            </template_used>
+          </properties>
+          <required>["headline", "description", "template_used"]</required>
+        </items>
+      </key_features>
+      <final_call_to_action>
+        <type>object</type>
+        <properties>
+          <headline>
+            <type>string</type>
+            <description>Final CTA headline</description>
+          </headline>
+          <description>
+            <type>string</type>
+            <description>Final CTA description</description>
+          </description>
+          <call_to_action>
+            <type>string</type>
+            <description>Final call to action button text</description>
+          </call_to_action>
+        </properties>
+        <required>["headline", "description", "call_to_action"]</required>
+      </final_call_to_action>
+      <copy_strategy>
+        <type>object</type>
+        <properties>
+          <tone_description>
+            <type>string</type>
+            <description>Description of the tone and voice used</description>
+          </tone_description>
+          <target_emotions>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Emotions the copy aims to evoke</description>
+          </target_emotions>
+          <pain_points_addressed>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Specific pain points addressed in the copy</description>
+          </pain_points_addressed>
+          <value_propositions>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>Key value propositions communicated</description>
+          </value_propositions>
+        </properties>
+        <required>["tone_description", "target_emotions", "pain_points_addressed", "value_propositions"]</required>
+      </copy_strategy>
+    </properties>
+    <required>["hero_section", "launch_section", "key_features", "final_call_to_action", "copy_strategy"]</required>
+  </output_schema>
+
+  <execution_notes>
+    <note>This template creates landing page copy that makes the buyer persona feel understood rather than just informed</note>
+    <note>The copy should speak directly to the reader's pain points, aspirations, and identity</note>
+    <note>Each prompt builds context progressively, ending with the final landing page generation</note>
+    <note>Focus on emotional drivers and psychological motivations throughout the process</note>
+    <note>The brand voice should be consistently applied across all copy elements</note>
+  </execution_notes>
+</template>

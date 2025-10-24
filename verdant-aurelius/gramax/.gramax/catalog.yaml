@@ -1,0 +1,209 @@
+catalog:
+  title: "Aurelius Codex - Content Manufacturing Portal"
+  description: "AI-Generated Market Intelligence, Personas, Copy Frameworks & Campaign Assets"
+  
+  # Catalog metadata
+  version: "1.0.0"
+  language: "en"
+  timezone: "UTC"
+  
+  # Visual branding
+  logo: "assets/aurelius-logo.svg"
+  favicon: "assets/favicon.ico"
+  
+  # Navigation structure (matches Seven Transmutations)
+  structure:
+    - title: "Foundation"
+      path: "00-foundation"
+      icon: "foundation"
+      description: "Brand DNA, Market Research & Product Essence"
+      children:
+        - title: "Brand DNA"
+          path: "00-foundation/brand-dna.md"
+        - title: "Market Research"
+          path: "00-foundation/market-research.md"
+        - title: "Product Essence"
+          path: "00-foundation/product-essence.md"
+        - title: "Crowdfunding Readiness"
+          path: "00-foundation/crowdfunding-readiness.md"
+    
+    - title: "Market Understanding"
+      path: "01-market-understanding"
+      icon: "users"
+      description: "Buyer Personas, Pain Points & Competitive Landscape"
+      children:
+        - title: "Buyer Personas"
+          path: "01-market-understanding/buyer-personas.md"
+        - title: "Pain Point Analysis"
+          path: "01-market-understanding/pain-points.md"
+        - title: "Competitor Summary"
+          path: "01-market-understanding/competitor-summary.md"
+        - title: "Market Insights"
+          path: "01-market-understanding/market-insights.md"
+    
+    - title: "Product Detailing"
+      path: "02-product-detailing"
+      icon: "package"
+      description: "Feature-Benefit Mapping, Positioning & Value Architecture"
+      children:
+        - title: "Feature Matrix"
+          path: "02-product-detailing/feature-matrix.md"
+        - title: "Positioning Strategy"
+          path: "02-product-detailing/positioning.md"
+        - title: "Benefits Ladder"
+          path: "02-product-detailing/benefits-ladder.md"
+        - title: "Value Proposition"
+          path: "02-product-detailing/value-proposition.md"
+    
+    - title: "Compelling Copy"
+      path: "03-compelling-copy"
+      icon: "edit"
+      description: "Voice & Tone, Narrative Frameworks, Messaging Pillars"
+      children:
+        - title: "Voice & Tone Guide"
+          path: "03-compelling-copy/voice-tone.md"
+        - title: "Narrative Frameworks"
+          path: "03-compelling-copy/narrative-frameworks.md"
+        - title: "Messaging Pillars"
+          path: "03-compelling-copy/messaging-pillars.md"
+        - title: "Copy Templates"
+          path: "03-compelling-copy/copy-templates.md"
+    
+    - title: "Email Strategy"
+      path: "04-email-strategy"
+      icon: "mail"
+      description: "Welcome, Pre-launch, Launch & Nurture Sequences"
+      children:
+        - title: "Welcome Sequence"
+          path: "04-email-strategy/welcome-sequence.md"
+        - title: "Pre-launch Sequence"
+          path: "04-email-strategy/prelaunch-sequence.md"
+        - title: "Launch Sequence"
+          path: "04-email-strategy/launch-sequence.md"
+        - title: "Nurture Sequence"
+          path: "04-email-strategy/nurture-sequence.md"
+    
+    - title: "Campaign Messaging"
+      path: "05-campaign-messaging"
+      icon: "megaphone"
+      description: "Ad Copy, Social Snippets, Video Scripts & Press Releases"
+      children:
+        - title: "Ad Copy Variations"
+          path: "05-campaign-messaging/ad-copy-variations.md"
+        - title: "Social Media Snippets"
+          path: "05-campaign-messaging/social-snippets.md"
+        - title: "Video Scripts"
+          path: "05-campaign-messaging/video-scripts.md"
+        - title: "Press Releases"
+          path: "05-campaign-messaging/press-releases.md"
+    
+    - title: "Continual Interest"
+      path: "06-continual-interest"
+      icon: "refresh"
+      description: "Retention Hooks, Community Engagement & UGC Prompts"
+      children:
+        - title: "Retention Hooks"
+          path: "06-continual-interest/retention-hooks.md"
+        - title: "Community Engagement"
+          path: "06-continual-interest/community-engagement.md"
+        - title: "UGC Prompts"
+          path: "06-continual-interest/ugc-prompts.md"
+        - title: "Post-Campaign Strategy"
+          path: "06-continual-interest/post-campaign.md"
+
+  # Search configuration
+  search:
+    enabled: true
+    mode: "full-text"
+    include_content: true
+    include_metadata: true
+    exclude_paths:
+      - "_meta/"
+      - "docs/system-prompts/"
+    
+  # Git integration
+  git:
+    sync: true
+    branch: "main"
+    auto_pull: true
+    pull_interval: 300  # seconds
+    commit_author: "Nova Pipeline"
+    commit_email: "nova@verdantaurelius.com"
+    
+  # UI/UX settings
+  styling:
+    theme: "light-minimal"
+    sidebar: "tree"
+    breadcrumbs: true
+    toc: true
+    edit_button: false  # Read-only portal
+    print_button: true
+    export_button: true
+    
+  # Content settings
+  content:
+    max_sidebar_depth: 4
+    supported_callouts:
+      - "note"
+      - "tip" 
+      - "warning"
+      - "danger"
+      - "info"
+      - "success"
+    
+    # Frontmatter schema
+    frontmatter_schema:
+      required:
+        - title
+        - stage
+        - generated_at
+      optional:
+        - description
+        - tags
+        - confidence_score
+        - model_used
+        - validation_score
+        
+  # Portal features
+  features:
+    comments: false  # Disable for generated content
+    version_history: true
+    download_pdf: true
+    share_links: true
+    analytics: true
+    
+  # Access control (if needed)
+  access:
+    public: true
+    require_auth: false
+    
+  # Metadata tracking
+  metadata:
+    track_views: true
+    track_downloads: true
+    track_searches: true
+    
+  # Integration hooks
+  webhooks:
+    on_content_update:
+      - url: "https://api.verdantaurelius.com/webhook/content-updated"
+        method: "POST"
+        headers:
+          Authorization: "Bearer ${WEBHOOK_TOKEN}"
+    
+  # Custom CSS/JS (optional)
+  customization:
+    css_file: "assets/custom.css"
+    js_file: "assets/custom.js"
+    
+  # SEO settings
+  seo:
+    site_name: "Aurelius Codex"
+    description: "AI-Generated Content Manufacturing Portal for Crowdfunding Success"
+    keywords: 
+      - "crowdfunding"
+      - "marketing"
+      - "content strategy"
+      - "buyer personas"
+      - "campaign copy"
+    og_image: "assets/og-image.png"

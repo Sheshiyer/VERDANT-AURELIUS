@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+  <metadata>
+    <name>01_market_understanding_competitor_analysis</name>
+    <description>Two-step prompt sequence for analyzing competitor products and generating comprehensive competitive intelligence</description>
+    <stage>01</stage>
+    <category>market_understanding</category>
+    <estimated_tokens>4000</estimated_tokens>
+    <output_type>competitor_analysis</output_type>
+  </metadata>
+
+<sequence_prompts>
+    <context>
+        <stage>01-market-understanding</stage>
+        <focus>competitor_analysis</focus>
+        <output_format>structured_json</output_format>
+        <analysis_depth>comprehensive</analysis_depth>
+    </context>
+
+    <prompt_sequence>
+        <prompt id="1" type="competitor_data_intake">
+            <instruction>
+                I'm going to show you the details of a competitor product. Read and remember this information. 
+                Don't explain it to me. I'll give you further instructions after.
+                
+                {% for competitor in competitors %}
+                COMPETITOR {{ loop.index }}:
+                
+                Product Name: {{ competitor.name }}
+                Price: ${{ competitor.price }}
+                Company: {{ competitor.company }}
+                
+                Product Description:
+                {{ competitor.description }}
+                
+                Key Features:
+                {% for feature in competitor.features %}
+                - {{ feature }}
+                {% endfor %}
+                
+                Product Specifications:
+                {% for spec_key, spec_value in competitor.specifications.items() %}
+                - {{ spec_key }}: {{ spec_value }}
+                {% endfor %}
+                
+                Marketing Claims:
+                {% for claim in competitor.marketing_claims %}
+                - {{ claim }}
+                {% endfor %}
+                
+                {% if competitor.pricing_tiers %}
+                Pricing Tiers:
+                {% for tier in competitor.pricing_tiers %}
+                - {{ tier.name }}: ${{ tier.price }} ({{ tier.description }})
+                {% endfor %}
+                {% endif %}
+                
+                {% if competitor.reviews_summary %}
+                Customer Reviews Summary:
+                - Average Rating: {{ competitor.reviews_summary.average_rating }}/5
+                - Total Reviews: {{ competitor.reviews_summary.total_reviews }}
+                - Common Praise: {{ competitor.reviews_summary.common_praise }}
+                - Common Complaints: {{ competitor.reviews_summary.common_complaints }}
+                {% endif %}
+                
+                {% if competitor.sales_data %}
+                Sales Performance:
+                - Platform: {{ competitor.sales_data.platform }}
+                - Units Sold: {{ competitor.sales_data.units_sold }}
+                - Campaign Success: {{ competitor.sales_data.campaign_success }}
+                {% endif %}
+                
+                ---
+                {% endfor %}
+            </instruction>
+            <purpose>Data collection and memory storage</purpose>
+        </prompt>
+
+        <prompt id="2" type="competitive_positioning" depends_on="1">
+            <role>Strategic market analyst</role>
+            <instruction>
+                Now analyze these competitors in relation to our product: {{ product_name }}
+                
+                Our Product Details:
+                - Name: {{ product_name }}
+                - Description: {{ product_description }}
+                - Target Price: ${{ target_price }}
+                - Key Features: {{ key_features | join(', ') }}
+                - Unique Selling Proposition: {{ unique_selling_proposition }}
+                
+                Provide a comprehensive competitive analysis including:
+                
+                1. DIRECT COMPETITORS: Which products compete directly with ours?
+                2. INDIRECT COMPETITORS: Which products solve similar problems differently?
+                3. PRICE POSITIONING: How does our pricing compare?
+                4. FEATURE GAPS: What do competitors offer that we don't?
+                5. OPPORTUNITY GAPS: What do we offer that they don't?
+                6. MARKET POSITIONING: Where do we fit in the competitive landscape?
+            </instruction>
+            <output_format>Structured competitive analysis</output_format>
+        </prompt>
+
+        <prompt id="3" type="strengths_weaknesses" depends_on="2">
+            <instruction>
+                For each competitor, create a detailed SWOT analysis (Strengths, Weaknesses, Opportunities, Threats) 
+                from the perspective of our product {{ product_name }}.
+                
+                Focus on:
+                - What makes each competitor strong in the market?
+                - Where are their vulnerabilities?
+                - How can we position against their weaknesses?
+                - What threats do they pose to our success?
+                
+                Be specific and actionable.
+            </instruction>
+            <perspective>Our product's competitive advantage</perspective>
+        </prompt>
+
+        <prompt id="4" type="messaging_differentiation" depends_on="3">
+            <instruction>
+                Based on the competitive analysis, identify key messaging opportunities for {{ product_name }}.
+                
+                Create differentiation statements that:
+                1. Highlight our unique advantages
+                2. Address competitor weaknesses without directly attacking them
+                3. Position us favorably in customer minds
+                4. Appeal to our target demographic: {{ target_demographic }}
+                
+                Format as clear, compelling statements we can use in marketing materials.
+            </instruction>
+            <tone>Confident but not aggressive</tone>
+        </prompt>
+
+        <prompt id="5" type="pricing_strategy" depends_on="4">
+            <instruction>
+                Recommend an optimal pricing strategy for {{ product_name }} based on competitive analysis.
+                
+                Consider:
+                - Competitor price points and value propositions
+                - Our unique features and benefits
+                - Target customer willingness to pay
+                - Market positioning goals (premium, value, disruptor)
+                - Crowdfunding campaign dynamics
+                
+                Provide specific price recommendations with rationale.
+            </instruction>
+            <context>Crowdfunding campaign pricing</context>
+        </prompt>
+
+        <prompt id="6" type="campaign_learnings" depends_on="5">
+            <instruction>
+                Analyze competitor crowdfunding campaigns (if any) and extract key learnings:
+                
+                1. CAMPAIGN STRATEGIES: What worked well for successful competitors?
+                2. MESSAGING APPROACHES: How did they position their products?
+                3. REWARD STRUCTURES: What pricing tiers and rewards did they offer?
+                4. MARKETING TACTICS: How did they drive traffic and conversions?
+                5. FAILURE POINTS: What caused unsuccessful campaigns to fail?
+                
+                Apply these learnings to recommendations for our {{ product_name }} campaign.
+            </instruction>
+            <focus>Actionable campaign insights</focus>
+        </prompt>
+
+        <prompt id="7" type="competitive_summary" depends_on="6">
+            <instruction>
+                Create a comprehensive competitive intelligence summary for {{ product_name }}.
+                
+                This summary should be a reference document that includes:
+                - Complete competitor profiles
+                - Our competitive advantages and positioning
+                - Recommended messaging and differentiation strategies
+                - Pricing recommendations
+                - Campaign strategy insights
+                - Ongoing competitive monitoring recommendations
+                
+                Make this actionable for marketing and campaign planning.
+            </instruction>
+            <output_format>Executive summary with actionable insights</output_format>
+            <intended_use>Marketing strategy and campaign planning</intended_use>
+        </prompt>
+    </prompt_sequence>
+
+    <validation_rules>
+        <required_variables>
+            <variable>product_name</variable>
+            <variable>product_description</variable>
+            <variable>competitors</variable>
+            <variable>unique_selling_proposition</variable>
+        </required_variables>
+        <optional_variables>
+            <variable>target_price</variable>
+            <variable>key_features</variable>
+            <variable>target_demographic</variable>
+        </optional_variables>
+    </validation_rules>
+
+    <output_schema>
+        <competitive_analysis>
+            <competitor_profiles>array</competitor_profiles>
+            <direct_competitors>array</direct_competitors>
+            <indirect_competitors>array</indirect_competitors>
+            <price_positioning>object</price_positioning>
+            <feature_comparison>object</feature_comparison>
+            <swot_analysis>object</swot_analysis>
+            <differentiation_messaging>array</differentiation_messaging>
+            <pricing_recommendations>object</pricing_recommendations>
+            <campaign_insights>object</campaign_insights>
+            <competitive_summary>string</competitive_summary>
+        </competitive_analysis>
+    </output_schema>
+</sequence_prompts>

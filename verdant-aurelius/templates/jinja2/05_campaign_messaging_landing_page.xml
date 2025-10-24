@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+  <metadata>
+    <name>05_campaign_messaging_landing_page</name>
+    <description>Six-step prompt sequence for generating comprehensive landing page copy with hero headlines, product descriptions, and key feature sections</description>
+    <stage>05</stage>
+    <category>campaign_messaging</category>
+    <estimated_tokens>8000</estimated_tokens>
+    <output_type>landing_page_copy</output_type>
+  </metadata>
+
+  <variables>
+    <required>
+      <variable name="product_name" type="string" max_length="100">
+        <description>Name of the product being launched</description>
+      </variable>
+      <variable name="product_price" type="string" max_length="50">
+        <description>Price of the product (e.g., "$99")</description>
+      </variable>
+      <variable name="product_description" type="string" max_length="2000">
+        <description>Detailed product description including features, benefits, and specifications</description>
+      </variable>
+      <variable name="buyer_persona" type="string" max_length="2000">
+        <description>Comprehensive buyer persona profile including demographics, psychographics, challenges, and emotional drivers</description>
+      </variable>
+      <variable name="product_positioning" type="string" max_length="2000">
+        <description>Product positioning summary including differentiation, brand values, and market position</description>
+      </variable>
+      <variable name="messaging_summary" type="string" max_length="2000">
+        <description>Messaging & Direction Summary (MDS) including value propositions, competitive analysis, and USP</description>
+      </variable>
+      <variable name="brand_voice" type="string" max_length="1000">
+        <description>Brand voice and tone guidelines for consistent messaging</description>
+      </variable>
+    </required>
+    <optional>
+      <variable name="company_name" type="string" max_length="100">
+        <description>Name of the company launching the product</description>
+      </variable>
+      <variable name="launch_timeline" type="string" max_length="200">
+        <description>Expected launch timeline or date</description>
+      </variable>
+      <variable name="special_discount" type="string" max_length="200">
+        <description>Special launch discount or promotion details</description>
+      </variable>
+      <variable name="key_differentiators" type="array" max_items="8">
+        <description>List of key product differentiators and features</description>
+      </variable>
+    </optional>
+  </variables>
+
+  <validation_rules>
+    <rule name="product_name_length" field="product_name" min_length="2" max_length="100"/>
+    <rule name="description_completeness" field="product_description" min_length="200"/>
+    <rule name="persona_depth" field="buyer_persona" min_length="200"/>
+    <rule name="positioning_clarity" field="product_positioning" min_length="200"/>
+    <rule name="messaging_completeness" field="messaging_summary" min_length="200"/>
+    <rule name="voice_definition" field="brand_voice" min_length="50"/>
+  </validation_rules>
+
+  <sequence_prompts>
+    <context>
+      You are a world-class copywriter specializing in crowdfunding and product launches. Your expertise lies in creating compelling landing page copy that makes prospects feel understood and emotionally connected to the product. You understand that great copy doesn't just inform—it resonates with the reader's deepest needs and desires.
+
+      Your task is to create a comprehensive landing page for {{ product_name }} that follows proven conversion frameworks while maintaining the authentic voice of the brand. The copy should speak directly to the target persona's pain points, aspirations, and emotional drivers.
+    </context>
+
+    <prompt_1>
+      <instruction>
+        I'm going to provide you with detailed information about a product that's about to launch. Your job is to absorb and understand this information completely. Don't explain it back to me—just confirm you've processed it.
+
+        **Product Information:**
+        Product Name: {{ product_name }}
+        Price: {{ product_price }}
+        
+        **Detailed Product Description:**
+        {{ product_description }}
+
+        Just confirm you've processed this product information and are ready for the next step.
+      </instruction>
+    </prompt_1>
+
+    <prompt_2>
+      <instruction>
+        Now I'm providing the buyer persona for {{ product_name }}. Read and absorb this information completely. This persona represents your target audience—understand their world, their challenges, and their emotional drivers.
+
+        **Buyer Persona:**
+        {{ buyer_persona }}
+
+        Confirm you've processed the buyer persona and understand who we're writing for.
+      </instruction>
+    </prompt_2>
+
+    <prompt_3>
+      <instruction>
+        Here's the product positioning summary that explains how {{ product_name }} fits in the market and what makes it unique:
+
+        **Product Positioning Summary:**
+        {{ product_positioning }}
+
+        **Messaging & Direction Summary (MDS):**
+        {{ messaging_summary }}
+
+        **Brand Voice Guidelines:**
+        {{ brand_voice }}
+
+        Confirm you've processed all positioning and messaging information.
+      </instruction>
+    </prompt_3>
+
+    <prompt_4>
+      <instruction>
+        Now I need you to understand the landing page structure you'll be following. Here's the framework:
+
+        **Landing Page Structure:**
+        1. Hero Headline (8-14 words) - Product pitch that captures attention
+        2. Product Description (30-40 words) - What it does, how it's different
+        3. Tagline - Rugged/versatile positioning statement
+        4. Launch Signup CTA - Exclusive discount offer
+        5. Key Feature Headlines (2-10 words each) with descriptions (1-2 sentences, max 42 words)
+        6. Repeat Launch Signup CTA
+
+        **Feature Description Templates (choose one for each feature):**
+        - Template 1: [Feature] [How it works] [What it does] [How it's different]
+        - Template 2: [What it does] [How it's different] [Feature] [How it works]
+        - Template 3: [Problem/Status quo] [Product/Feature] [Benefit]
+        - Template 4: [Feature specifics] [Functional/emotional/self-expressive benefit]
+        - Template 5: [Emotional appeal] [Self-expressive action made possible]
+
+        Confirm you understand the structure and are ready to write the landing page.
+      </instruction>
+    </prompt_4>
+
+    <prompt_5>
+      <instruction>
+        Perfect! Now write the complete landing page for {{ product_name }} following the structure provided. 
+
+        **Key Requirements:**
+        - Use the brand voice: {{ brand_voice }}
+        - Write as if you're a fellow enthusiast who truly understands the target persona's world
+        - Make the persona feel understood, not just informed
+        - Include at least 5 key features, but add more if the product warrants it
+        - Use emotional language that connects with their aspirations and pain points
+        - Maintain consistency with the positioning and messaging guidelines
+        {% if special_discount %}
+        - Include this special offer: {{ special_discount }}
+        {% endif %}
+
+        Write the landing page now, making every word count toward conversion.
+      </instruction>
+    </prompt_5>
+
+    <prompt_6>
+      <instruction>
+        Excellent work! Now I need you to optimize and refine the landing page copy. Review what you've written and:
+
+        1. **Strengthen the emotional connection** - Ensure every section speaks to the persona's deeper motivations
+        2. **Enhance the value proposition** - Make the benefits crystal clear and compelling
+        3. **Improve flow and readability** - Ensure smooth transitions between sections
+        4. **Optimize for conversion** - Strengthen calls-to-action and urgency elements
+        5. **Verify brand voice consistency** - Ensure the tone matches throughout
+
+        Provide the final, optimized version of the landing page copy, along with a brief explanation of the key improvements you made.
+      </instruction>
+    </prompt_6>
+  </sequence_prompts>
+
+  <output_schema>
+    <type>object</type>
+    <properties>
+      <hero_headline>
+        <type>string</type>
+        <description>8-14 word compelling headline</description>
+      </hero_headline>
+      <product_description>
+        <type>string</type>
+        <description>30-40 word product description</description>
+      </product_description>
+      <tagline>
+        <type>string</type>
+        <description>Positioning tagline</description>
+      </tagline>
+      <launch_cta>
+        <type>string</type>
+        <description>Launch signup call-to-action</description>
+      </launch_cta>
+      <key_features>
+        <type>array</type>
+        <items>
+          <type>object</type>
+          <properties>
+            <headline>
+              <type>string</type>
+              <description>2-10 word feature headline</description>
+            </headline>
+            <description>
+              <type>string</type>
+              <description>1-2 sentence feature description (max 42 words)</description>
+            </description>
+            <template_used>
+              <type>string</type>
+              <description>Which template framework was used</description>
+            </template_used>
+          </properties>
+        </items>
+      </key_features>
+      <optimization_notes>
+        <type>string</type>
+        <description>Key improvements made in final optimization</description>
+      </optimization_notes>
+      <conversion_elements>
+        <type>array</type>
+        <items>
+          <type>string</type>
+        </items>
+        <description>List of conversion optimization techniques used</description>
+      </conversion_elements>
+    </properties>
+  </output_schema>
+</template>

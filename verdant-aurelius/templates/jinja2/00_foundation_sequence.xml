@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt_sequence>
+    <metadata>
+        <stage>00-foundation</stage>
+        <sequence_type>market_foundation</sequence_type>
+        <estimated_tokens>2500</estimated_tokens>
+        <dependencies>user_inputs</dependencies>
+    </metadata>
+
+    <prompt id="market_research" order="1">
+        <instruction>
+            Conduct comprehensive market research for {{ product_name }} in the {{ product_category }} space.
+            
+            Focus Areas:
+            1. **Competitor Analysis**: Research 3-5 direct competitors to {{ product_name }}
+               - What are their key features and positioning?
+               - What price points do they target?
+               - What are their strengths and weaknesses?
+               - How do they market to {{ target_demographic }}?
+
+            2. **Market Sizing**: Estimate the market opportunity
+               - Total Addressable Market (TAM) for {{ product_category }}
+               - Serviceable Addressable Market (SAM) for products targeting {{ target_demographic }}
+               - Current market growth trends and projections
+
+            3. **Trend Analysis**: Identify relevant market trends
+               - Consumer behavior shifts in {{ product_category }}
+               - Technology trends affecting the space
+               - Cultural/social trends impacting {{ target_demographic }}
+
+            Provide specific data points, company names, and quantified insights where possible.
+        </instruction>
+        
+        <context_variables>
+            <product_name>{{ product_name }}</product_name>
+            <product_category>{{ product_category }}</product_category>
+            <target_demographic>{{ target_demographic }}</target_demographic>
+            <main_challenge>{{ main_challenge }}</main_challenge>
+        </context_variables>
+        
+        <expected_output>market_research_data</expected_output>
+    </prompt>
+
+    <prompt id="positioning_analysis" order="2">
+        <instruction>
+            Based on the market research, develop strategic positioning for {{ product_name }}.
+            
+            Analysis Required:
+            1. **Value Proposition Development**
+               - What unique value does {{ product_name }} provide?
+               - How does it solve {{ main_challenge }} better than alternatives?
+               - What emotional benefits does it deliver to {{ target_demographic }}?
+
+            2. **Feature Prioritization**
+               - Rank product features by customer importance (1-10 scale)
+               - Assess uniqueness of each feature vs. competitors (1-10 scale)
+               - Identify the 3 most differentiating features
+
+            3. **Price Strategy**
+               - Recommend optimal price point based on value and competition
+               - Justify pricing with value-based reasoning
+               - Assess price sensitivity of {{ target_demographic }}
+
+            4. **Brand Personality**
+               - Define brand voice characteristics
+               - Establish communication tone guidelines
+               - Identify key emotions to evoke in messaging
+
+            Use the market research data to inform all positioning decisions.
+        </instruction>
+        
+        <context_variables>
+            <product_name>{{ product_name }}</product_name>
+            <product_description>{{ product_description }}</product_description>
+            <target_demographic>{{ target_demographic }}</target_demographic>
+            <main_challenge>{{ main_challenge }}</main_challenge>
+            <funding_goal>{{ funding_goal }}</funding_goal>
+        </context_variables>
+        
+        <dependencies>
+            <previous_output>market_research_data</previous_output>
+        </dependencies>
+        
+        <expected_output>positioning_strategy</expected_output>
+    </prompt>
+
+    <prompt id="crowdfunding_assessment" order="3">
+        <instruction>
+            Evaluate crowdfunding viability and develop launch strategy for {{ product_name }}.
+            
+            Assessment Areas:
+            1. **Campaign Viability** (Score 0.0-1.0)
+               - Market demand indicators
+               - Product-market fit evidence
+               - Competitive landscape favorability
+               - Team/company credibility factors
+
+            2. **Risk Analysis**
+               - Identify 5-7 potential campaign obstacles
+               - Assess severity (High/Medium/Low) for each risk
+               - Propose specific mitigation strategies
+               - Consider manufacturing, marketing, and market risks
+
+            3. **Success Metrics Definition**
+               - Primary: Funding goal achievement strategy
+               - Secondary: Community building, email list growth, social engagement
+               - Tertiary: Media coverage, influencer partnerships, user-generated content
+
+            4. **Timeline Optimization**
+               - Assess proposed {{ launch_timeline }} timeline
+               - Recommend optimal launch window considering:
+                 * Market seasonality for {{ product_category }}
+                 * Competitor launch schedules
+                 * {{ target_demographic }} buying patterns
+                 * Campaign preparation requirements
+
+            Provide specific, actionable recommendations with confidence scores.
+        </instruction>
+        
+        <context_variables>
+            <product_name>{{ product_name }}</product_name>
+            <funding_goal>{{ funding_goal }}</funding_goal>
+            <campaign_duration>{{ campaign_duration }}</campaign_duration>
+            <launch_timeline>{{ launch_timeline }}</launch_timeline>
+            <team_size>{{ team_size }}</team_size>
+            <manufacturing_status>{{ manufacturing_status }}</manufacturing_status>
+        </context_variables>
+        
+        <dependencies>
+            <previous_output>market_research_data</previous_output>
+            <previous_output>positioning_strategy</previous_output>
+        </dependencies>
+        
+        <expected_output>crowdfunding_assessment</expected_output>
+    </prompt>
+
+    <prompt id="foundation_synthesis" order="4">
+        <instruction>
+            Synthesize all research and analysis into a comprehensive foundation document for {{ product_name }}.
+            
+            Create the complete JSON structure as specified in the system prompt, ensuring:
+            
+            1. **Data Integration**: Combine insights from market research, positioning analysis, and crowdfunding assessment
+            2. **Consistency Check**: Verify all recommendations align and support each other
+            3. **Completeness Validation**: Ensure all required JSON fields are populated with substantive content
+            4. **Quality Assurance**: Include confidence scores and reasoning for all major assessments
+            5. **Actionability**: Provide specific next steps and implementation guidance
+
+            The output will serve as the foundational context for all subsequent campaign development stages.
+            
+            **Critical**: Output must be valid JSON matching the exact schema defined in the system prompt.
+        </instruction>
+        
+        <context_variables>
+            <product_name>{{ product_name }}</product_name>
+            <all_user_inputs>{{ user_inputs | tojson }}</all_user_inputs>
+        </context_variables>
+        
+        <dependencies>
+            <previous_output>market_research_data</previous_output>
+            <previous_output>positioning_strategy</previous_output>
+            <previous_output>crowdfunding_assessment</previous_output>
+        </dependencies>
+        
+        <expected_output>foundation_analysis_json</expected_output>
+        <output_format>json</output_format>
+    </prompt>
+
+    <validation_gates>
+        <gate id="market_data_quality" after_prompt="market_research">
+            <check>Competitor analysis includes at least 3 specific companies with names</check>
+            <check>Market size estimates include quantified TAM and SAM figures</check>
+            <check>Trend analysis identifies at least 3 relevant trends with impact assessment</check>
+        </gate>
+        
+        <gate id="positioning_coherence" after_prompt="positioning_analysis">
+            <check>Value proposition directly addresses the main_challenge</check>
+            <check>Feature ranking includes numerical scores for importance and uniqueness</check>
+            <check>Price strategy includes specific price point with justification</check>
+            <check>Brand personality defines voice, tone, and emotional drivers</check>
+        </gate>
+        
+        <gate id="assessment_completeness" after_prompt="crowdfunding_assessment">
+            <check>Viability score is provided with supporting reasoning</check>
+            <check>Risk factors include severity levels and mitigation strategies</check>
+            <check>Timeline assessment addresses market conditions and seasonality</check>
+        </gate>
+        
+        <gate id="json_validity" after_prompt="foundation_synthesis">
+            <check>Output is valid JSON that can be parsed</check>
+            <check>All required schema fields are present and populated</check>
+            <check>Confidence scores are included for major assessments</check>
+            <check>Content is specific to {{ product_name }}, not generic</check>
+        </gate>
+    </validation_gates>
+</prompt_sequence>

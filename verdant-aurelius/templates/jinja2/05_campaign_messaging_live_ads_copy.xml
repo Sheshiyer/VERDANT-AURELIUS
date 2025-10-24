@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+  <metadata>
+    <name>05_campaign_messaging_live_ads_copy</name>
+    <description>Five-step prompt sequence for generating live campaign ad headlines and copy across multiple ad types and campaign phases</description>
+    <stage>05</stage>
+    <category>campaign_messaging</category>
+    <estimated_tokens>6000</estimated_tokens>
+    <output_type>live_ads_copy</output_type>
+  </metadata>
+
+  <variables>
+    <required>
+      <variable name="product_name" type="string" max_length="100">
+        <description>Name of the product being launched</description>
+      </variable>
+      <variable name="product_description" type="string" max_length="3000">
+        <description>Detailed product description including features, benefits, and specifications</description>
+      </variable>
+      <variable name="buyer_persona" type="string" max_length="3000">
+        <description>Comprehensive buyer persona profile including demographics, psychographics, and challenges</description>
+      </variable>
+      <variable name="product_positioning" type="string" max_length="3000">
+        <description>Detailed product positioning summary including differentiation and brand credibility</description>
+      </variable>
+      <variable name="messaging_summary" type="string" max_length="3000">
+        <description>Messaging & Direction Summary (MDS) including product pitch, competitive analysis, and USP</description>
+      </variable>
+      <variable name="campaign_platform" type="string" max_length="50">
+        <description>Crowdfunding platform (e.g., "Kickstarter", "Indiegogo")</description>
+      </variable>
+      <variable name="discount_percentage" type="string" max_length="20">
+        <description>Early bird discount percentage (e.g., "30%", "47%")</description>
+      </variable>
+    </required>
+    <optional>
+      <variable name="funding_percentage" type="string" max_length="50">
+        <description>Current funding percentage for social proof (e.g., "500%", "800%")</description>
+      </variable>
+      <variable name="press_mentions" type="string" max_length="1000">
+        <description>Any press coverage or media mentions for testimonial ads</description>
+      </variable>
+      <variable name="campaign_timeline" type="string" max_length="200">
+        <description>Campaign duration and key dates for urgency messaging</description>
+      </variable>
+      <variable name="brand_voice" type="string" max_length="1000">
+        <description>Brand voice and tone guidelines</description>
+      </variable>
+      <variable name="competitor_name" type="string" max_length="100">
+        <description>Main competitor name for differentiation</description>
+      </variable>
+    </optional>
+  </variables>
+
+  <validation_rules>
+    <rule name="product_name_length" field="product_name" min_length="2" max_length="100"/>
+    <rule name="description_completeness" field="product_description" min_length="500"/>
+    <rule name="persona_depth" field="buyer_persona" min_length="500"/>
+    <rule name="positioning_depth" field="product_positioning" min_length="500"/>
+    <rule name="messaging_completeness" field="messaging_summary" min_length="500"/>
+    <rule name="platform_specified" field="campaign_platform" min_length="3"/>
+    <rule name="discount_format" field="discount_percentage" min_length="2"/>
+  </validation_rules>
+
+  <sequence_prompts>
+    <context>
+      You are a world-class copywriter specializing in crowdfunding campaigns and performance marketing. Your expertise lies in creating ad copy that makes prospects feel understood while driving conversions across different campaign phases.
+
+      Your goal is to create GREAT COPY that makes the buyer persona feel understood, not just informed. Remember: the goal of great writing is for the reader to understand, but the goal of GREAT COPY is for the prospect to feel understood.
+    </context>
+
+    <prompt_1>
+      <instruction>
+        I'm going to show you a detailed product description of {{ product_name }}, a new product that's soon to be launched but not currently available for sale. The product description will include: product name, price, overview, product specifications, features and functionalities and benefits. Just read and remember this entire product description. Don't explain it to me. I'll give you further instructions after:
+
+        **Product Information:**
+        {{ product_description }}
+
+        Simply confirm you've processed this product information and are ready for the buyer persona.
+      </instruction>
+    </prompt_1>
+
+    <prompt_2>
+      <instruction>
+        Now I'm going to give you a buyer persona for {{ product_name }}. Just read and remember them. Don't explain them to me. I'll give you further instructions after:
+
+        **Buyer Persona Profile:**
+        {{ buyer_persona }}
+
+        Simply confirm you've processed this buyer persona and are ready for the product positioning.
+      </instruction>
+    </prompt_2>
+
+    <prompt_3>
+      <instruction>
+        I'm going to show you a detailed Product Positioning Summary of {{ product_name }}. Just read and remember this information. Don't explain it to me. I'll give you further instructions after:
+
+        **Product Positioning Summary:**
+        {{ product_positioning }}
+
+        Simply confirm you've processed this positioning information and are ready for the messaging summary.
+      </instruction>
+    </prompt_3>
+
+    <prompt_4>
+      <instruction>
+        I'm going to show you a detailed Messaging & Direction Summary (MDS) for {{ product_name }}. Just read and remember this information. Don't explain it to me. I'll give you further instructions after:
+
+        **Messaging & Direction Summary (MDS):**
+        {{ messaging_summary }}
+
+        Simply confirm you've processed this MDS information and are ready for the copywriting task.
+      </instruction>
+    </prompt_4>
+
+    <prompt_5>
+      <instruction>
+        Perfect! Now I need you to create live campaign ad headlines and ad text for {{ product_name }}. Here are the ad types and structures to follow:
+
+        **Live Ad Headlines Types:**
+
+        **Type: Discount Offer**
+        Description: Direct call to action that drives traffic/increases CTR, focuses on discount
+        Example: "Get 47% OFF Lomi Now On Kickstarter!"
+
+        **Type: Live Now**
+        Description: Direct call to action emphasizing campaign is currently active
+        Example: "Xion CyberX Is LIVE NOW On Indiegogo!"
+
+        **Type: Success as Social Proof**
+        Description: Uses funding success to build confidence and excitement
+        Example: "This INCREDIBLE eBike Is Over 800% Funded On Indiegogo!"
+
+        **Type: Condensed Testimonial or PR**
+        Description: Third-party credibility from media, influencers, or testers
+        Example: "Featured in NowThis - 'This Is The Most Powerful Pocket PC Ever'"
+
+        **Type: Campaign Ending Urgency**
+        Description: Creates urgency for campaign closing, effective for remarketing
+        Example: "Zero Breeze is ENDING SOON on Kickstarter!"
+
+        **Live Ad Text Types:**
+
+        **Type: Live Now**
+        Example: "The world's smartest standing desk is LIVE NOW on Kickstarter! Grab a HUGE early bird discount now before it's too late!"
+
+        **Type: Success as Social Proof**
+        Example: "This powerful ebike is going CRAZY on Indiegogo! It's over 800% funded and hit its goal in just 2 hours! Grab a HUGE early bird discount now before they run out!"
+
+        **Type: Testimonial or PR Quotes**
+        Example: "Project EVO is a game changer that will help millions of overworked people... - Les Hewitt, New York Times #1 Bestselling Author"
+
+        **Type: Campaign Ending Urgency**
+        Example: "Zero Breeze is ENDING SOON on Kickstarter! This is your LAST CHANCE to grab a HUGE discount before they run out!"
+
+        **Your Task:**
+        Create 3 versions of each type of headline and ad text for {{ product_name }}. Use these campaign details:
+        - Platform: {{ campaign_platform }}
+        - Discount: {{ discount_percentage }}
+        {% if funding_percentage %}- Funding Status: {{ funding_percentage }}{% endif %}
+        {% if press_mentions %}- Press Coverage: {{ press_mentions }}{% endif %}
+
+        **Requirements:**
+        1. Write in the tone and style that resonates with the buyer persona
+        2. Make the buyer persona feel understood, not just informed
+        3. Use specific product benefits and emotional drivers from the persona
+        4. {% if brand_voice %}Match this brand voice: {{ brand_voice }}{% endif %}
+        5. Focus on the unique selling proposition and differentiation
+
+        Write all headlines and ad text now, organized by type with 3 versions each.
+      </instruction>
+    </prompt_5>
+  </sequence_prompts>
+
+  <output_schema>
+    <type>object</type>
+    <properties>
+      <ad_headlines>
+        <type>object</type>
+        <properties>
+          <discount_offer>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of discount offer headlines</description>
+          </discount_offer>
+          <live_now>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of live now headlines</description>
+          </live_now>
+          <success_social_proof>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of success/social proof headlines</description>
+          </success_social_proof>
+          <testimonial_pr>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of testimonial/PR headlines</description>
+          </testimonial_pr>
+          <campaign_ending_urgency>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of campaign ending urgency headlines</description>
+          </campaign_ending_urgency>
+        </properties>
+      </ad_headlines>
+      <ad_text>
+        <type>object</type>
+        <properties>
+          <live_now>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of live now ad text</description>
+          </live_now>
+          <success_social_proof>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of success/social proof ad text</description>
+          </success_social_proof>
+          <testimonial_pr>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of testimonial/PR ad text</description>
+          </testimonial_pr>
+          <campaign_ending_urgency>
+            <type>array</type>
+            <items>
+              <type>string</type>
+            </items>
+            <description>3 versions of campaign ending urgency ad text</description>
+          </campaign_ending_urgency>
+        </properties>
+      </ad_text>
+      <copywriting_strategy>
+        <type>string</type>
+        <description>Overall strategy for making the buyer persona feel understood</description>
+      </copywriting_strategy>
+      <emotional_hooks>
+        <type>array</type>
+        <items>
+          <type>string</type>
+        </items>
+        <description>Key emotional hooks used across the ad copy</description>
+      </emotional_hooks>
+      <performance_notes>
+        <type>string</type>
+        <description>Notes on which ad types and messages are likely to perform best for this audience</description>
+      </performance_notes>
+    </properties>
+  </output_schema>
+</template>

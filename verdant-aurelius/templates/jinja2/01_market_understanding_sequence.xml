@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt_sequence>
+    <metadata>
+        <stage>01-market-understanding</stage>
+        <sequence_type>persona_development</sequence_type>
+        <estimated_tokens>3500</estimated_tokens>
+        <dependencies>foundation_analysis</dependencies>
+    </metadata>
+
+    <prompt id="demographic_research" order="1">
+        <instruction>
+            Research the demographic composition of {{ target_demographic }} who would be interested in {{ product_name }}.
+            
+            Deep Dive Areas:
+            1. **Age and Life Stage Analysis**
+               - What specific age ranges within {{ target_demographic }} are most likely to purchase?
+               - How do needs vary across different life stages?
+               - What life events or transitions create purchase opportunities?
+
+            2. **Economic Profiling**
+               - What income levels can afford ${{ foundation_data.product_positioning.price_strategy.recommended_price }}?
+               - How do spending priorities vary within this demographic?
+               - What's their typical budget allocation for {{ product_category }} products?
+
+            3. **Geographic and Cultural Factors**
+               - Where are these customers concentrated geographically?
+               - How do cultural factors influence their product preferences?
+               - What regional variations exist in needs or preferences?
+
+            4. **Technology and Platform Usage**
+               - What digital platforms do they use most frequently?
+               - How do they prefer to discover and research products?
+               - What's their comfort level with online purchasing?
+
+            Use the market intelligence from the foundation analysis to inform your research.
+        </instruction>
+        
+        <context_variables>
+            <product_name>{{ product_name }}</product_name>
+            <target_demographic>{{ target_demographic }}</target_demographic>
+            <product_category>{{ product_category }}</product_category>
+            <price_point>{{ foundation_data.product_positioning.price_strategy.recommended_price }}</price_point>
+            <market_trends>{{ foundation_data.market_validation.trends }}</market_trends>
+        </context_variables>
+        
+        <expected_output>demographic_intelligence</expected_output>
+    </prompt>
+
+    <prompt id="psychographic_profiling" order="2">
+        <instruction>
+            Develop detailed psychographic profiles for {{ target_demographic }} interested in {{ product_name }}.
+            
+            Psychology Deep Dive:
+            1. **Values and Beliefs System**
+               - What core values drive their purchasing decisions?
+               - How do they prioritize quality vs. price vs. convenience?
+               - What beliefs do they hold about {{ product_category }} products?
+
+            2. **Lifestyle and Identity**
+               - How does {{ product_name }} fit into their ideal lifestyle?
+               - What does owning/using this product say about them?
+               - How do they want to be perceived by others?
+
+            3. **Emotional Drivers**
+               - What emotions motivate them to seek solutions like {{ product_name }}?
+               - What fears or anxieties does {{ main_challenge }} create for them?
+               - What positive emotions do they hope to experience?
+
+            4. **Social Influences**
+               - Who influences their purchasing decisions?
+               - What communities or groups do they belong to?
+               - How important is social validation in their choices?
+
+            Connect these insights to the brand personality established in foundation: {{ foundation_data.product_positioning.brand_personality }}.
+        </instruction>
+        
+        <context_variables>
+            <product_name>{{ product_name }}</product_name>
+            <target_demographic>{{ target_demographic }}</target_demographic>
+            <main_challenge>{{ main_challenge }}</main_challenge>
+            <brand_personality>{{ foundation_data.product_positioning.brand_personality }}</brand_personality>
+            <emotional_drivers>{{ foundation_data.product_positioning.brand_personality.emotional_drivers }}</emotional_drivers>
+        </context_variables>
+        
+        <dependencies>
+            <previous_output>demographic_intelligence</previous_output>
+        </dependencies>
+        
+        <expected_output>psychographic_profiles</expected_output>
+    </prompt>
+
+    <prompt id="pain_point_analysis" order="3">
+        <instruction>
+            Conduct deep analysis of pain points and frustrations experienced by {{ target_demographic }} related to {{ main_challenge }}.
+            
+            Pain Point Investigation:
+            1. **Current Solution Analysis**
+               - What solutions are they currently using for {{ main_challenge }}?
+               - What specific aspects of current solutions frustrate them most?
+               - How much time/money/effort do current solutions cost them?
+
+            2. **Emotional Impact Assessment**
+               - How do these pain points make them feel? (frustrated, anxious, embarrassed, etc.)
+               - What's the emotional cost of not solving {{ main_challenge }}?
+               - How does this problem affect their relationships or self-image?
+
+            3. **Trigger Event Identification**
+               - What specific situations make the pain point most acute?
+               - When do they feel most motivated to find a better solution?
+               - What events would prompt them to spend ${{ foundation_data.product_positioning.price_strategy.recommended_price }} on a solution?
+
+            4. **Solution Criteria Development**
+               - What would an ideal solution look like to them?
+               - What features are "must-haves" vs. "nice-to-haves"?
+               - How do they prioritize different solution attributes?
+
+            Reference the positioning gaps identified in foundation analysis: {{ foundation_data.market_validation.positioning_gaps }}.
+        </instruction>
+        
+        <context_variables>
+            <target_demographic>{{ target_demographic }}</target_demographic>
+            <main_challenge>{{ main_challenge }}</main_challenge>
+            <product_name>{{ product_name }}</product_name>
+            <price_point>{{ foundation_data.product_positioning.price_strategy.recommended_price }}</price_point>
+            <positioning_gaps>{{ foundation_data.market_validation.positioning_gaps }}</positioning_gaps>
+        </context_variables>
+        
+        <dependencies>
+            <previous_output>demographic_intelligence</previous_output>
+            <previous_output>psychographic_profiles</previous_output>
+        </dependencies>
+        
+        <expected_output>pain_point_analysis</expected_output>
+    </prompt>
+
+    <prompt id="competitor_customer_analysis" order="4">
+        <instruction>
+            Analyze competitor customers and identify opportunities for {{ product_name }} to attract and serve them better.
+            
+            Competitive Customer Intelligence:
+            1. **Competitor Customer Profiling**
+               For each major competitor: {{ foundation_data.market_validation.competitors | map(attribute='name') | list }}
+               - Who are their primary customers?
+               - What do customers love about their solution?
+               - What complaints do customers have?
+               - What would make customers consider switching?
+
+            2. **Satisfaction Gap Analysis**
+               - Where are competitor customers expressing dissatisfaction?
+               - What needs are competitors failing to meet?
+               - What emerging needs are competitors slow to address?
+
+            3. **Switching Behavior Research**
+               - What motivates customers to switch between solutions?
+               - What barriers prevent switching?
+               - How can {{ product_name }} overcome switching barriers?
+
+            4. **Positioning Opportunity Identification**
+               - What customer segments are underserved by current competitors?
+               - How can {{ product_name }} position differently to attract competitor customers?
+               - What unique value can {{ product_name }} offer that competitors cannot?
+
+            Use competitor intelligence from foundation: {{ foundation_data.market_validation.competitors }}.
+        </instruction>
+        
+        <context_variables>
+            <product_name>{{ product_name }}</product_name>
+            <competitors>{{ foundation_data.market_validation.competitors }}</competitors>
+            <value_proposition>{{ foundation_data.product_positioning.value_proposition }}</value_proposition>
+            <key_features>{{ foundation_data.product_positioning.feature_ranking[:3] }}</key_features>
+        </context_variables>
+        
+        <dependencies>
+            <previous_output>demographic_intelligence</previous_output>
+            <previous_output>psychographic_profiles</previous_output>
+            <previous_output>pain_point_analysis</previous_output>
+        </dependencies>
+        
+        <expected_output>competitor_customer_intelligence</expected_output>
+    </prompt>
+
+    <prompt id="persona_synthesis" order="5">
+        <instruction>
+            Synthesize all research into 3 detailed, actionable buyer personas for {{ product_name }}.
+            
+            Persona Development Requirements:
+            1. **Create 3 Distinct Personas**
+               - Primary Persona: Largest, most viable customer segment
+               - Secondary Persona: Significant secondary market opportunity
+               - Tertiary Persona: Emerging or niche segment with high potential
+
+            2. **For Each Persona, Include:**
+               - Memorable name that reflects their key characteristic
+               - Detailed demographic profile
+               - Rich psychographic description
+               - Specific pain points and emotional impacts
+               - Clear goals and motivations
+               - Detailed buying behavior patterns
+               - Communication preferences
+               - Relationship to {{ product_name }} and current solutions
+
+            3. **Ensure Personas Are:**
+               - Specific and actionable (not generic)
+               - Based on research insights, not assumptions
+               - Emotionally resonant and human
+               - Differentiated from each other
+               - Aligned with {{ product_name }}'s positioning
+
+            4. **Include Supporting Analysis:**
+               - Competitor landscape with specific positioning opportunities
+               - Market insights that inform messaging strategy
+               - Behavioral patterns that guide campaign development
+
+            Output must match the exact JSON schema defined in the system prompt.
+        </instruction>
+        
+        <context_variables>
+            <product_name>{{ product_name }}</product_name>
+            <all_foundation_data>{{ foundation_data | tojson }}</all_foundation_data>
+            <target_demographic>{{ target_demographic }}</target_demographic>
+            <main_challenge>{{ main_challenge }}</main_challenge>
+        </context_variables>
+        
+        <dependencies>
+            <previous_output>demographic_intelligence</previous_output>
+            <previous_output>psychographic_profiles</previous_output>
+            <previous_output>pain_point_analysis</previous_output>
+            <previous_output>competitor_customer_intelligence</previous_output>
+        </dependencies>
+        
+        <expected_output>market_understanding_json</expected_output>
+        <output_format>json</output_format>
+    </prompt>
+
+    <validation_gates>
+        <gate id="demographic_specificity" after_prompt="demographic_research">
+            <check>Age ranges are specific (not just "adults" or "millennials")</check>
+            <check>Income ranges are quantified with dollar amounts</check>
+            <check>Geographic information includes specific regions or cities</check>
+            <check>Technology usage patterns are detailed and current</check>
+        </gate>
+        
+        <gate id="psychographic_depth" after_prompt="psychographic_profiling">
+            <check>Values are specific and actionable, not generic</check>
+            <check>Lifestyle descriptions connect to product usage scenarios</check>
+            <check>Emotional drivers are clearly linked to purchase motivations</check>
+            <check>Social influences are identified with specific groups or individuals</check>
+        </gate>
+        
+        <gate id="pain_point_authenticity" after_prompt="pain_point_analysis">
+            <check>Pain points are specific and emotionally resonant</check>
+            <check>Current solutions are identified with specific products/methods</check>
+            <check>Trigger events are concrete and observable</check>
+            <check>Solution criteria connect to {{ product_name }} features</check>
+        </gate>
+        
+        <gate id="competitive_intelligence" after_prompt="competitor_customer_analysis">
+            <check>Competitor customers are profiled with specific characteristics</check>
+            <check>Satisfaction gaps are identified with supporting evidence</check>
+            <check>Switching barriers and motivators are clearly defined</check>
+            <check>Positioning opportunities are specific and actionable</check>
+        </gate>
+        
+        <gate id="persona_completeness" after_prompt="persona_synthesis">
+            <check>Output is valid JSON matching the required schema</check>
+            <check>Each persona has a memorable, descriptive name</check>
+            <check>Pain points are specific to each persona, not generic</check>
+            <check>Buying behavior includes specific research and decision patterns</check>
+            <check>Communication preferences specify channels and content types</check>
+            <check>Product relationship addresses current solutions and adoption barriers</check>
+        </gate>
+    </validation_gates>
+</prompt_sequence>

@@ -1,0 +1,456 @@
+# Guardrails Configuration for Verdant Aurelius Content Manufacturing Pipeline
+# Defines brand rules, validation gates, Gramax UI constraints, and quality standards
+
+version: "1.0.0"
+created_at: "2025-01-26"
+description: "Comprehensive guardrails for content quality, brand consistency, and platform constraints"
+
+# Global Guardrail Configuration
+global_config:
+  enforcement_level: "strict"  # strict, moderate, lenient
+  auto_fix_enabled: true
+  violation_logging: true
+  max_violations_per_stage: 5
+  hard_stop_on_critical: true
+
+# Brand Consistency Guardrails
+brand_guardrails:
+  voice_consistency:
+    type: "brand_voice"
+    severity: "hard"
+    description: "Ensures consistent brand voice across all content"
+    rules:
+      - name: "tone_alignment"
+        pattern: "check_tone_consistency"
+        message: "Content tone must align with established brand voice"
+        
+      - name: "personality_traits"
+        pattern: "validate_personality"
+        message: "Content must reflect defined brand personality traits"
+        
+      - name: "language_style"
+        pattern: "check_language_style"
+        message: "Language style must match brand guidelines"
+  
+  messaging_consistency:
+    type: "messaging"
+    severity: "hard"
+    description: "Validates consistent messaging and positioning"
+    rules:
+      - name: "positioning_alignment"
+        pattern: "check_positioning"
+        message: "Content must align with established positioning strategy"
+        
+      - name: "usp_integration"
+        pattern: "validate_usps"
+        message: "Content should incorporate relevant USPs appropriately"
+        
+      - name: "value_prop_consistency"
+        pattern: "check_value_props"
+        message: "Value propositions must be consistent across content"
+
+  prohibited_content:
+    type: "content_restrictions"
+    severity: "hard"
+    description: "Content that is strictly prohibited"
+    rules:
+      - name: "no_competitor_bashing"
+        pattern: "(?i)(competitor|rival).*(bad|terrible|awful|sucks|fails)"
+        message: "Do not bash competitors - focus on our strengths"
+        
+      - name: "no_false_claims"
+        pattern: "(?i)(guaranteed|100%|never fails|always works|instant)"
+        message: "Avoid absolute claims that cannot be substantiated"
+        
+      - name: "no_medical_claims"
+        pattern: "(?i)(cure|heal|treat|diagnose|medical)"
+        message: "Avoid medical claims unless properly qualified"
+        
+      - name: "no_financial_promises"
+        pattern: "(?i)(get rich|make money fast|guaranteed income)"
+        message: "Avoid unrealistic financial promises"
+
+# Persona Alignment Guardrails
+persona_guardrails:
+  specificity_check:
+    type: "persona_alignment"
+    severity: "hard"
+    description: "Ensures content is specific to target personas, not generic"
+    rules:
+      - name: "avoid_generic_language"
+        pattern: "(?i)(everyone|anyone|all people|everybody)"
+        message: "Avoid generic language - be specific to target personas"
+        
+      - name: "persona_pain_points"
+        pattern: "validate_pain_points"
+        message: "Content must address specific persona pain points"
+        
+      - name: "demographic_relevance"
+        pattern: "check_demographic_fit"
+        message: "Content must be relevant to target demographics"
+
+  emotional_drivers:
+    type: "emotional_alignment"
+    severity: "hard"
+    description: "Content must reference emotional drivers for each persona"
+    rules:
+      - name: "emotional_connection"
+        pattern: "validate_emotional_drivers"
+        message: "Content must connect with at least one emotional driver per persona"
+        
+      - name: "motivation_alignment"
+        pattern: "check_motivations"
+        message: "Content should align with persona motivations and goals"
+
+# Content Quality Guardrails
+content_quality:
+  readability:
+    type: "content_quality"
+    severity: "soft"
+    description: "Ensures content is readable and accessible"
+    rules:
+      - name: "sentence_length"
+        pattern: "check_sentence_length"
+        max_words: 25
+        message: "Keep sentences under 25 words for better readability"
+        
+      - name: "paragraph_length"
+        pattern: "check_paragraph_length"
+        max_sentences: 4
+        message: "Keep paragraphs to 4 sentences or fewer"
+        
+      - name: "reading_level"
+        pattern: "check_reading_level"
+        max_grade_level: 8
+        message: "Maintain reading level at 8th grade or below"
+
+  engagement:
+    type: "engagement_optimization"
+    severity: "soft"
+    description: "Optimizes content for engagement and conversion"
+    rules:
+      - name: "call_to_action"
+        pattern: "validate_cta"
+        message: "Content should include clear, compelling calls to action"
+        
+      - name: "benefit_focus"
+        pattern: "check_benefit_ratio"
+        min_benefit_ratio: 0.6
+        message: "Focus on benefits over features (60/40 ratio minimum)"
+        
+      - name: "social_proof"
+        pattern: "validate_social_proof"
+        message: "Include social proof elements where appropriate"
+
+  formatting:
+    type: "formatting_standards"
+    severity: "soft"
+    description: "Ensures proper formatting and structure"
+    rules:
+      - name: "header_structure"
+        pattern: "validate_headers"
+        message: "Use proper header hierarchy (H1 > H2 > H3)"
+        
+      - name: "list_formatting"
+        pattern: "check_lists"
+        message: "Use bullet points or numbered lists for multiple items"
+        
+      - name: "emphasis_usage"
+        pattern: "check_emphasis"
+        message: "Use bold/italic sparingly for maximum impact"
+
+# Platform-Specific Guardrails
+platform_constraints:
+  email:
+    type: "platform_limits"
+    severity: "hard"
+    description: "Email-specific constraints and best practices"
+    rules:
+      - name: "subject_line_length"
+        pattern: "check_subject_length"
+        max_chars: 50
+        message: "Email subject lines should be 50 characters or fewer"
+        
+      - name: "preview_text_length"
+        pattern: "check_preview_length"
+        max_chars: 90
+        message: "Email preview text should be 90 characters or fewer"
+        
+      - name: "spam_words"
+        pattern: "(?i)(free|urgent|act now|limited time|click here)"
+        message: "Avoid spam trigger words in email content"
+
+  social_media:
+    type: "platform_limits"
+    severity: "hard"
+    description: "Social media platform constraints"
+    rules:
+      - name: "twitter_length"
+        pattern: "check_twitter_length"
+        max_chars: 280
+        message: "Twitter posts must be 280 characters or fewer"
+        
+      - name: "instagram_caption"
+        pattern: "check_instagram_length"
+        max_chars: 2200
+        message: "Instagram captions should be under 2200 characters"
+        
+      - name: "linkedin_post"
+        pattern: "check_linkedin_length"
+        max_chars: 3000
+        message: "LinkedIn posts should be under 3000 characters"
+
+  advertising:
+    type: "platform_limits"
+    severity: "hard"
+    description: "Advertising platform constraints and policies"
+    rules:
+      - name: "facebook_headline"
+        pattern: "check_fb_headline"
+        max_chars: 40
+        message: "Facebook ad headlines should be 40 characters or fewer"
+        
+      - name: "google_ads_headline"
+        pattern: "check_google_headline"
+        max_chars: 30
+        message: "Google Ads headlines should be 30 characters or fewer"
+        
+      - name: "ad_policy_compliance"
+        pattern: "validate_ad_policies"
+        message: "Content must comply with platform advertising policies"
+
+# Gramax UI Constraints
+gramax_constraints:
+  structure:
+    type: "ui_limits"
+    severity: "hard"
+    description: "Gramax-specific structural constraints"
+    rules:
+      - name: "max_sidebar_depth"
+        pattern: "check_sidebar_depth"
+        max_depth: 4
+        message: "Sidebar navigation depth cannot exceed 4 levels"
+        
+      - name: "page_title_length"
+        pattern: "check_page_title"
+        max_chars: 60
+        message: "Page titles should be 60 characters or fewer"
+        
+      - name: "url_slug_format"
+        pattern: "^[a-z0-9-]+$"
+        message: "URL slugs must use lowercase letters, numbers, and hyphens only"
+
+  content_elements:
+    type: "ui_elements"
+    severity: "hard"
+    description: "Supported content elements in Gramax"
+    rules:
+      - name: "supported_callouts"
+        pattern: "validate_callouts"
+        allowed_types: ["info", "warning", "danger", "success", "note"]
+        message: "Only use supported callout types: info, warning, danger, success, note"
+        
+      - name: "no_forms"
+        pattern: "(?i)(<form|<input|<textarea|<select)"
+        message: "Forms are not supported in Gramax - use external links"
+        
+      - name: "image_formats"
+        pattern: "validate_image_formats"
+        allowed_formats: ["jpg", "jpeg", "png", "gif", "svg", "webp"]
+        message: "Use supported image formats: JPG, PNG, GIF, SVG, WebP"
+
+  performance:
+    type: "performance_limits"
+    severity: "soft"
+    description: "Performance and loading constraints"
+    rules:
+      - name: "page_content_length"
+        pattern: "check_content_length"
+        max_words: 3000
+        message: "Keep page content under 3000 words for optimal loading"
+        
+      - name: "image_count"
+        pattern: "check_image_count"
+        max_images: 10
+        message: "Limit images to 10 per page for performance"
+        
+      - name: "external_links"
+        pattern: "check_external_links"
+        max_links: 20
+        message: "Limit external links to 20 per page"
+
+# Stage-Specific Guardrails
+stage_guardrails:
+  "00":  # Foundation
+    required_elements:
+      - "project_overview"
+      - "brand_requirements"
+      - "success_metrics"
+    validation_rules:
+      - name: "foundation_completeness"
+        severity: "hard"
+        message: "Foundation stage must include all required elements"
+
+  "01":  # Market Understanding
+    required_elements:
+      - "personas"
+      - "competitors"
+      - "market_insights"
+    validation_rules:
+      - name: "persona_count"
+        min_personas: 2
+        max_personas: 4
+        severity: "hard"
+        message: "Must include 2-4 distinct personas"
+      
+      - name: "competitor_analysis"
+        min_competitors: 5
+        severity: "soft"
+        message: "Should analyze at least 5 competitors"
+
+  "02":  # Product Detailing
+    required_elements:
+      - "positioning"
+      - "usps"
+      - "value_propositions"
+    validation_rules:
+      - name: "usp_count"
+        min_usps: 3
+        max_usps: 7
+        severity: "hard"
+        message: "Must include 3-7 unique selling propositions"
+
+  "03":  # Compelling Copy
+    required_elements:
+      - "brand_voice"
+      - "copy_frameworks"
+      - "messaging_guidelines"
+    validation_rules:
+      - name: "framework_coverage"
+        required_frameworks: ["aida", "pas", "before_after_bridge"]
+        severity: "hard"
+        message: "Must include AIDA, PAS, and Before-After-Bridge frameworks"
+
+  "04":  # Email Strategy
+    required_elements:
+      - "email_sequences"
+      - "automation_workflows"
+    validation_rules:
+      - name: "sequence_completeness"
+        required_sequences: ["welcome", "nurture", "sales"]
+        severity: "hard"
+        message: "Must include welcome, nurture, and sales sequences"
+
+  "05":  # Campaign Messaging
+    required_elements:
+      - "ad_copy"
+      - "video_scripts"
+      - "press_materials"
+    validation_rules:
+      - name: "platform_coverage"
+        required_platforms: ["facebook", "google", "linkedin"]
+        severity: "hard"
+        message: "Must include copy for Facebook, Google, and LinkedIn"
+
+  "06":  # Continual Interest
+    required_elements:
+      - "retention_strategies"
+      - "engagement_systems"
+    validation_rules:
+      - name: "strategy_diversity"
+        min_strategies: 3
+        severity: "soft"
+        message: "Should include at least 3 different retention strategies"
+
+# Custom Validation Rules
+custom_validators:
+  emotional_driver_check:
+    description: "Validates that content references appropriate emotional drivers"
+    implementation: "check_emotional_drivers"
+    parameters:
+      required_drivers_per_persona: 1
+      emotional_categories: ["fear", "desire", "pride", "belonging", "security"]
+    
+  competitor_policy_check:
+    description: "Ensures competitor mentions follow brand policy"
+    implementation: "validate_competitor_mentions"
+    parameters:
+      allowed_mention_types: ["comparison", "differentiation"]
+      prohibited_mention_types: ["bashing", "negative"]
+    
+  brand_voice_consistency:
+    description: "Validates consistency with established brand voice"
+    implementation: "check_brand_voice_alignment"
+    parameters:
+      voice_attributes: ["tone", "personality", "style"]
+      consistency_threshold: 0.8
+
+# Error Handling and Reporting
+error_handling:
+  violation_categories:
+    critical:
+      description: "Violations that prevent content from being used"
+      action: "block_progression"
+      examples: ["brand_inconsistency", "prohibited_content", "platform_violations"]
+    
+    major:
+      description: "Violations that significantly impact quality"
+      action: "require_approval"
+      examples: ["persona_misalignment", "missing_elements", "format_violations"]
+    
+    minor:
+      description: "Violations that should be addressed but don't block progression"
+      action: "log_and_continue"
+      examples: ["readability_issues", "optimization_opportunities", "style_preferences"]
+
+  reporting:
+    format: "structured_json"
+    include_suggestions: true
+    include_examples: true
+    severity_levels: ["critical", "major", "minor", "info"]
+    
+    report_structure:
+      summary:
+        total_violations: "integer"
+        by_severity: "object"
+        overall_score: "float"
+      
+      violations:
+        - rule_name: "string"
+          severity: "string"
+          message: "string"
+          location: "string"
+          suggestion: "string"
+          example: "string"
+      
+      recommendations:
+        - category: "string"
+          priority: "string"
+          action: "string"
+          impact: "string"
+
+# Integration Configuration
+integration_config:
+  json_schema_validation:
+    enabled: true
+    strict_mode: true
+    custom_formats: ["email", "url", "phone"]
+  
+  markdown_validation:
+    enabled: true
+    check_links: true
+    validate_images: true
+    check_formatting: true
+  
+  external_apis:
+    grammar_check: false  # Placeholder for future integration
+    plagiarism_check: false  # Placeholder for future integration
+    sentiment_analysis: false  # Placeholder for future integration
+
+# Performance Configuration
+performance_config:
+  validation_timeout: 30  # seconds
+  max_content_size: 1048576  # 1MB
+  parallel_validation: true
+  cache_results: true
+  cache_duration: 3600  # 1 hour

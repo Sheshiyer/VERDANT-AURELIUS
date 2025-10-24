@@ -1,0 +1,58 @@
+name: UI Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      app:
+        image: python:3.11-slim
+        ports:
+          - 8000:8000
+        options: >-
+          --health-cmd "curl -f http://localhost:8000/api/health || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        env:
+          UVICORN_HOST: 0.0.0.0
+          UVICORN_PORT: 8000
+          DEFAULT_MODEL: kimi/k2
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        volumes:
+          - ./:/workspace
+        command: |
+          bash -lc "cd /workspace && pip install -r requirements.txt && uvicorn ui.server:app --host 0.0.0.0 --port 8000 --reload"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright
+        run: |
+          pip install pytest pytest-playwright requests
+          playwright install --with-deps chromium
+
+      - name: Wait for app service
+        run: |
+          for i in {1..20}; do
+            curl -sSf http://localhost:8000/api/health && break || sleep 3;
+          done
+
+      - name: Run tests
+        env:
+          UVICORN_HOST: 127.0.0.1
+          UVICORN_PORT: 8000
+          DEFAULT_MODEL: kimi/k2
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          pytest -q tests/ui
