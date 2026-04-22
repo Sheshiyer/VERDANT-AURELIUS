@@ -122,8 +122,7 @@ class GlassMorphismBox(toga.Box):
         super().__init__(*args, **kwargs)
         self.style.update(
             background_color='#1a1a1a',
-            padding=20,
-            margin=10
+            margin=20
         )
 
 
@@ -176,8 +175,8 @@ class WelcomeScreen:
         # Main container with design system styling
         self.main_box = toga.Box(style=Pack(
             direction=COLUMN,
-            alignment=CENTER,
-            padding=Spacing.XL,
+            align_items=CENTER,
+            margin=Spacing.XL,
             background_color=ColorPalette.BACKGROUND
         ))
         
@@ -189,7 +188,7 @@ class WelcomeScreen:
                 font_weight=BOLD,
                 color=ColorPalette.PRIMARY,
                 text_align=CENTER,
-                padding_bottom=Spacing.SM
+                margin_bottom=Spacing.SM
             )
         )
         
@@ -200,21 +199,21 @@ class WelcomeScreen:
                 font_size=Typography.HEADING_3['font_size'],
                 color=ColorPalette.TEXT_SECONDARY,
                 text_align=CENTER,
-                padding_bottom=Spacing.XL
+                margin_bottom=Spacing.XL
             )
         )
         
         # Status indicator
         self.status_box = toga.Box(style=Pack(
             direction=ROW,
-            alignment=CENTER,
-            padding_bottom=Spacing.LG
+            align_items=CENTER,
+            margin_bottom=Spacing.LG
         ))
         
         # Feature cards container
         features_box = toga.Box(style=Pack(
             direction=ROW,
-            padding=Spacing.LG
+            margin=Spacing.LG
         ))
         
         # Feature cards
@@ -280,8 +279,7 @@ class WelcomeScreen:
         """Create a feature card with glass morphism"""
         card = GlassMorphismBox(style=Pack(
             direction=COLUMN,
-            padding=Spacing.LG,
-            margin=Spacing.MD,
+            margin=Spacing.LG,
             width=250
         ))
         
@@ -290,7 +288,7 @@ class WelcomeScreen:
             style=Pack(
                 font_size=32,
                 text_align=CENTER,
-                padding_bottom=Spacing.SM
+                margin_bottom=Spacing.SM
             )
         )
         
@@ -301,7 +299,7 @@ class WelcomeScreen:
                 font_weight=BOLD,
                 color=ColorPalette.PRIMARY,
                 text_align=CENTER,
-                padding_bottom=Spacing.XS
+                margin_bottom=Spacing.XS
             )
         )
         

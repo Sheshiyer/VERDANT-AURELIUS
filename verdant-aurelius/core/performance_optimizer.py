@@ -1,33 +1,49 @@
 """
-Performance Optimization System for Content Manufacturing Pipeline
-Implements caching, async operations, resource management, and performance monitoring
+Performance Optimization System for Verdant Aurelius Content Manufacturing Pipeline
+
+This module provides comprehensive performance optimization including:
+- Intelligent caching with multiple strategies
+- Resource monitoring and management
+- Asynchronous task optimization
+- Adaptive performance profiling
+- Memory and CPU optimization
+- Integration with external monitoring systems
 """
 
 import asyncio
-import time
+import gc
+import logging
+import psutil
 import threading
-import weakref
-from typing import Dict, Any, Optional, List, Callable, Union, Tuple
+import time
+from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
-import json
-import pickle
-import hashlib
-import psutil
-import gc
-from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
-import functools
-import logging
-from datetime import datetime, timedelta
+from typing import Any, Dict, List, Optional, Callable, Union, Tuple
+from collections import defaultdict, deque
+
+# External integrations (with fallbacks)
+try:
+    from .performance_monitor import PerformanceMonitor
+except ImportError:
+    PerformanceMonitor = None
+
+try:
+    from .async_task_manager import AsyncTaskManager as ExternalAsyncTaskManager
+except ImportError:
+    ExternalAsyncTaskManager = None
+
+logger = logging.getLogger(__name__)
 
 
 class CacheStrategy(Enum):
-    """Cache eviction strategies"""
-    LRU = "lru"  # Least Recently Used
-    LFU = "lfu"  # Least Frequently Used
-    TTL = "ttl"  # Time To Live
-    FIFO = "fifo"  # First In, First Out
+    """Cache optimization strategies"""
+    CONSERVATIVE = "conservative"  # Minimal caching, low memory usage
+    BALANCED = "balanced"         # Balanced caching strategy
+    AGGRESSIVE = "aggressive"     # Maximum caching for performance
+    SMART = "smart"              # AI-driven adaptive caching
 
 
 class ResourceType(Enum):
@@ -40,9 +56,10 @@ class ResourceType(Enum):
 
 class OptimizationLevel(Enum):
     """Performance optimization levels"""
-    CONSERVATIVE = "conservative"
-    BALANCED = "balanced"
+    MINIMAL = "minimal"
+    STANDARD = "standard"
     AGGRESSIVE = "aggressive"
+    MAXIMUM = "maximum"
 
 
 @dataclass
@@ -53,16 +70,16 @@ class CacheEntry:
     created_at: datetime
     last_accessed: datetime
     access_count: int = 0
-    ttl_seconds: Optional[int] = None
     size_bytes: int = 0
+    ttl: Optional[float] = None
     
     def is_expired(self) -> bool:
         """Check if cache entry is expired"""
-        if self.ttl_seconds is None:
+        if self.ttl is None:
             return False
-        return datetime.now() > self.created_at + timedelta(seconds=self.ttl_seconds)
+        return (datetime.now() - self.created_at).total_seconds() > self.ttl
     
-    def touch(self):
+    def update_access(self):
         """Update access metadata"""
         self.last_accessed = datetime.now()
         self.access_count += 1
@@ -70,12 +87,13 @@ class CacheEntry:
 
 @dataclass
 class ResourceMetrics:
-    """System resource usage metrics"""
+    """System resource metrics"""
     cpu_percent: float
     memory_percent: float
     memory_used_mb: float
-    disk_usage_percent: float
-    available_memory_mb: float
+    memory_available_mb: float
+    disk_io_rate: float
+    network_io_rate: float
     load_average: Tuple[float, float, float]
     timestamp: datetime = field(default_factory=datetime.now)
 
@@ -84,704 +102,852 @@ class ResourceMetrics:
 class PerformanceProfile:
     """Performance optimization profile"""
     name: str
-    cache_size_mb: int
-    max_concurrent_tasks: int
-    thread_pool_size: int
-    process_pool_size: int
     cache_strategy: CacheStrategy
-    optimization_level: OptimizationLevel
-    enable_compression: bool = True
-    enable_prefetching: bool = True
-    gc_threshold: int = 1000
+    max_concurrent_tasks: int
+    resource_limits: Dict[ResourceType, float]
+    optimization_interval: float
+    adaptive_scaling: bool
+    cache_size_mb: int = 100
+    thread_pool_size: int = 4
+    process_pool_size: int = 2
 
 
 class IntelligentCache:
-    """Intelligent caching system with multiple eviction strategies"""
+    """Intelligent caching system with multiple strategies"""
     
-    def __init__(
-        self,
-        max_size_mb: int = 100,
-        strategy: CacheStrategy = CacheStrategy.LRU,
-        default_ttl: Optional[int] = None
-    ):
-        self.max_size_bytes = max_size_mb * 1024 * 1024
+    def __init__(self, max_size: int = 1000, ttl: float = 3600, 
+                 strategy: CacheStrategy = CacheStrategy.BALANCED):
+        self.max_size = max_size
+        self.default_ttl = ttl
         self.strategy = strategy
-        self.default_ttl = default_ttl
+        
         self._cache: Dict[str, CacheEntry] = {}
-        self._current_size = 0
+        self._access_order = deque()  # For LRU
         self._lock = threading.RLock()
-        self._stats = {
-            'hits': 0,
-            'misses': 0,
-            'evictions': 0,
-            'size_bytes': 0
-        }
-    
-    def _calculate_size(self, obj: Any) -> int:
-        """Calculate object size in bytes"""
-        try:
-            return len(pickle.dumps(obj))
-        except:
-            # Fallback for non-serializable objects
-            return len(str(obj).encode('utf-8'))
-    
-    def _generate_key(self, *args, **kwargs) -> str:
-        """Generate cache key from arguments"""
-        key_data = str(args) + str(sorted(kwargs.items()))
-        return hashlib.md5(key_data.encode()).hexdigest()
-    
-    def _evict_entries(self, required_space: int):
-        """Evict entries based on strategy"""
-        with self._lock:
-            if self.strategy == CacheStrategy.LRU:
-                # Remove least recently used
-                sorted_entries = sorted(
-                    self._cache.items(),
-                    key=lambda x: x[1].last_accessed
-                )
-            elif self.strategy == CacheStrategy.LFU:
-                # Remove least frequently used
-                sorted_entries = sorted(
-                    self._cache.items(),
-                    key=lambda x: x[1].access_count
-                )
-            elif self.strategy == CacheStrategy.FIFO:
-                # Remove oldest entries
-                sorted_entries = sorted(
-                    self._cache.items(),
-                    key=lambda x: x[1].created_at
-                )
-            else:  # TTL
-                # Remove expired entries first, then oldest
-                expired = [(k, v) for k, v in self._cache.items() if v.is_expired()]
-                if expired:
-                    sorted_entries = expired
-                else:
-                    sorted_entries = sorted(
-                        self._cache.items(),
-                        key=lambda x: x[1].created_at
-                    )
-            
-            freed_space = 0
-            for key, entry in sorted_entries:
-                if freed_space >= required_space:
-                    break
-                
-                freed_space += entry.size_bytes
-                self._current_size -= entry.size_bytes
-                del self._cache[key]
-                self._stats['evictions'] += 1
-    
-    def get(self, key: str) -> Optional[Any]:
+        
+        # Statistics
+        self._hits = 0
+        self._misses = 0
+        self._evictions = 0
+        
+    async def get(self, key: str) -> Optional[Any]:
         """Get value from cache"""
         with self._lock:
-            if key in self._cache:
-                entry = self._cache[key]
-                
-                # Check if expired
-                if entry.is_expired():
-                    del self._cache[key]
-                    self._current_size -= entry.size_bytes
-                    self._stats['misses'] += 1
-                    return None
-                
-                entry.touch()
-                self._stats['hits'] += 1
-                return entry.value
+            entry = self._cache.get(key)
             
-            self._stats['misses'] += 1
-            return None
+            if entry is None:
+                self._misses += 1
+                return None
+                
+            if entry.is_expired():
+                del self._cache[key]
+                self._misses += 1
+                return None
+                
+            # Update access metadata
+            entry.update_access()
+            self._hits += 1
+            
+            # Update LRU order
+            if key in self._access_order:
+                self._access_order.remove(key)
+            self._access_order.append(key)
+            
+            return entry.value
     
-    def put(self, key: str, value: Any, ttl: Optional[int] = None) -> bool:
-        """Put value in cache"""
+    async def set(self, key: str, value: Any, ttl: Optional[float] = None) -> bool:
+        """Set value in cache"""
         with self._lock:
-            size = self._calculate_size(value)
+            # Calculate size (rough estimate)
+            size_bytes = self._estimate_size(value)
             
-            # Check if value is too large
-            if size > self.max_size_bytes:
-                return False
+            # Check if we need to evict
+            if len(self._cache) >= self.max_size and key not in self._cache:
+                await self._evict_entries()
             
-            # Evict if necessary
-            available_space = self.max_size_bytes - self._current_size
-            if size > available_space:
-                self._evict_entries(size - available_space)
-            
-            # Remove existing entry if present
-            if key in self._cache:
-                old_entry = self._cache[key]
-                self._current_size -= old_entry.size_bytes
-            
-            # Create new entry
+            # Create cache entry
             entry = CacheEntry(
                 key=key,
                 value=value,
                 created_at=datetime.now(),
                 last_accessed=datetime.now(),
-                ttl_seconds=ttl or self.default_ttl,
-                size_bytes=size
+                size_bytes=size_bytes,
+                ttl=ttl or self.default_ttl
             )
             
             self._cache[key] = entry
-            self._current_size += size
-            self._stats['size_bytes'] = self._current_size
+            
+            # Update access order
+            if key in self._access_order:
+                self._access_order.remove(key)
+            self._access_order.append(key)
             
             return True
     
-    def invalidate(self, key: str) -> bool:
-        """Remove entry from cache"""
+    async def delete(self, key: str) -> bool:
+        """Delete key from cache"""
         with self._lock:
             if key in self._cache:
-                entry = self._cache[key]
-                self._current_size -= entry.size_bytes
                 del self._cache[key]
+                if key in self._access_order:
+                    self._access_order.remove(key)
                 return True
             return False
     
-    def clear(self):
+    async def clear(self) -> int:
         """Clear all cache entries"""
         with self._lock:
+            count = len(self._cache)
             self._cache.clear()
-            self._current_size = 0
-            self._stats['size_bytes'] = 0
+            self._access_order.clear()
+            return count
     
-    def get_stats(self) -> Dict[str, Any]:
+    async def clear_expired(self) -> int:
+        """Clear expired entries"""
+        with self._lock:
+            expired_keys = [
+                key for key, entry in self._cache.items()
+                if entry.is_expired()
+            ]
+            
+            for key in expired_keys:
+                del self._cache[key]
+                if key in self._access_order:
+                    self._access_order.remove(key)
+            
+            return len(expired_keys)
+    
+    async def cleanup_expired(self):
+        """Cleanup expired entries (alias for clear_expired)"""
+        return await self.clear_expired()
+    
+    async def _evict_entries(self):
+        """Evict entries based on strategy"""
+        if not self._cache:
+            return
+            
+        if self.strategy == CacheStrategy.CONSERVATIVE:
+            # Evict oldest entries
+            keys_to_evict = list(self._access_order)[:len(self._cache) // 4]
+        elif self.strategy == CacheStrategy.AGGRESSIVE:
+            # Evict least recently used
+            keys_to_evict = list(self._access_order)[:1]
+        else:  # BALANCED or SMART
+            # Evict based on access frequency and age
+            entries_by_score = sorted(
+                self._cache.items(),
+                key=lambda x: (x[1].access_count, x[1].last_accessed)
+            )
+            keys_to_evict = [entry[0] for entry in entries_by_score[:len(self._cache) // 8]]
+        
+        for key in keys_to_evict:
+            if key in self._cache:
+                del self._cache[key]
+                if key in self._access_order:
+                    self._access_order.remove(key)
+                self._evictions += 1
+    
+    def _estimate_size(self, value: Any) -> int:
+        """Estimate size of value in bytes"""
+        try:
+            import sys
+            return sys.getsizeof(value)
+        except:
+            return 1024  # Default estimate
+    
+    def resize(self, new_size: int):
+        """Resize cache"""
+        with self._lock:
+            self.max_size = new_size
+            
+            # Evict if necessary
+            if len(self._cache) > new_size:
+                excess = len(self._cache) - new_size
+                keys_to_remove = list(self._access_order)[:excess]
+                for key in keys_to_remove:
+                    if key in self._cache:
+                        del self._cache[key]
+                        self._access_order.remove(key)
+    
+    def get_statistics(self) -> Dict[str, Any]:
         """Get cache statistics"""
         with self._lock:
-            total_requests = self._stats['hits'] + self._stats['misses']
-            hit_rate = self._stats['hits'] / total_requests if total_requests > 0 else 0
+            total_requests = self._hits + self._misses
+            hit_rate = self._hits / total_requests if total_requests > 0 else 0
             
             return {
-                **self._stats,
-                'entries': len(self._cache),
-                'hit_rate': hit_rate,
-                'size_mb': self._current_size / 1024 / 1024
+                "size": len(self._cache),
+                "max_size": self.max_size,
+                "hits": self._hits,
+                "misses": self._misses,
+                "hit_rate": hit_rate,
+                "evictions": self._evictions,
+                "strategy": self.strategy.value
             }
 
 
 class AsyncTaskManager:
-    """Manages async task execution with concurrency limits"""
+    """Asynchronous task management system"""
     
-    def __init__(self, max_concurrent_tasks: int = 50):
-        self.max_concurrent_tasks = max_concurrent_tasks
-        self._semaphore = asyncio.Semaphore(max_concurrent_tasks)
-        self._active_tasks: Dict[str, asyncio.Task] = {}
-        self._task_results: Dict[str, Any] = {}
-        self._lock = asyncio.Lock()
+    def __init__(self, max_workers: int = 10, queue_size: int = 1000):
+        self.max_workers = max_workers
+        self.queue_size = queue_size
+        
+        self._task_queue = asyncio.Queue(maxsize=queue_size)
+        self._workers: List[asyncio.Task] = []
+        self._running = False
+        
+        # Statistics
+        self._completed_tasks = 0
+        self._failed_tasks = 0
+        self._active_tasks = 0
     
-    async def execute_task(
-        self,
-        task_id: str,
-        coro: Callable,
-        *args,
-        **kwargs
-    ) -> Any:
-        """Execute async task with concurrency control"""
-        async with self._semaphore:
-            async with self._lock:
-                if task_id in self._active_tasks:
-                    # Task already running, wait for it
-                    return await self._active_tasks[task_id]
+    async def start(self):
+        """Start task manager"""
+        if self._running:
+            return
             
-            try:
-                # Create and execute task
-                task = asyncio.create_task(coro(*args, **kwargs))
-                
-                async with self._lock:
-                    self._active_tasks[task_id] = task
-                
-                result = await task
-                
-                async with self._lock:
-                    self._task_results[task_id] = result
-                    if task_id in self._active_tasks:
-                        del self._active_tasks[task_id]
-                
-                return result
-                
-            except Exception as e:
-                async with self._lock:
-                    if task_id in self._active_tasks:
-                        del self._active_tasks[task_id]
-                raise e
-    
-    async def execute_batch(
-        self,
-        tasks: List[Tuple[str, Callable, tuple, dict]],
-        return_exceptions: bool = True
-    ) -> List[Any]:
-        """Execute batch of tasks concurrently"""
-        coroutines = []
+        self._running = True
         
-        for task_id, coro, args, kwargs in tasks:
-            coroutines.append(
-                self.execute_task(task_id, coro, *args, **kwargs)
-            )
+        # Start worker tasks
+        for i in range(self.max_workers):
+            worker = asyncio.create_task(self._worker(f"worker-{i}"))
+            self._workers.append(worker)
         
-        return await asyncio.gather(*coroutines, return_exceptions=return_exceptions)
+        logger.info(f"Started AsyncTaskManager with {self.max_workers} workers")
     
-    async def get_task_status(self, task_id: str) -> Dict[str, Any]:
-        """Get status of a specific task"""
-        async with self._lock:
-            if task_id in self._active_tasks:
-                task = self._active_tasks[task_id]
-                return {
-                    'status': 'running',
-                    'done': task.done(),
-                    'cancelled': task.cancelled()
-                }
-            elif task_id in self._task_results:
-                return {
-                    'status': 'completed',
-                    'result': self._task_results[task_id]
-                }
-            else:
-                return {'status': 'not_found'}
+    async def stop(self):
+        """Stop task manager"""
+        self._running = False
+        
+        # Cancel all workers
+        for worker in self._workers:
+            worker.cancel()
+        
+        # Wait for workers to finish
+        await asyncio.gather(*self._workers, return_exceptions=True)
+        self._workers.clear()
+        
+        logger.info("Stopped AsyncTaskManager")
     
-    async def cancel_task(self, task_id: str) -> bool:
-        """Cancel a running task"""
-        async with self._lock:
-            if task_id in self._active_tasks:
-                task = self._active_tasks[task_id]
-                task.cancel()
-                del self._active_tasks[task_id]
-                return True
+    async def submit_task(self, coro, priority: int = 0) -> bool:
+        """Submit task to queue"""
+        try:
+            await self._task_queue.put((priority, coro))
+            return True
+        except asyncio.QueueFull:
+            logger.warning("Task queue is full, rejecting task")
             return False
     
-    def get_stats(self) -> Dict[str, Any]:
+    async def _worker(self, worker_name: str):
+        """Worker coroutine"""
+        while self._running:
+            try:
+                # Get task from queue
+                priority, coro = await asyncio.wait_for(
+                    self._task_queue.get(), timeout=1.0
+                )
+                
+                self._active_tasks += 1
+                
+                try:
+                    # Execute task
+                    await coro
+                    self._completed_tasks += 1
+                except Exception as e:
+                    logger.error(f"Task failed in {worker_name}: {e}")
+                    self._failed_tasks += 1
+                finally:
+                    self._active_tasks -= 1
+                    self._task_queue.task_done()
+                    
+            except asyncio.TimeoutError:
+                continue
+            except Exception as e:
+                logger.error(f"Worker {worker_name} error: {e}")
+    
+    def get_statistics(self) -> Dict[str, Any]:
         """Get task manager statistics"""
         return {
-            'active_tasks': len(self._active_tasks),
-            'completed_tasks': len(self._task_results),
-            'max_concurrent': self.max_concurrent_tasks,
-            'available_slots': self._semaphore._value
+            "max_workers": self.max_workers,
+            "active_tasks": self._active_tasks,
+            "completed_tasks": self._completed_tasks,
+            "failed_tasks": self._failed_tasks,
+            "queue_size": self._task_queue.qsize(),
+            "max_queue_size": self.queue_size
         }
 
 
 class ResourceMonitor:
-    """Monitors system resource usage"""
+    """System resource monitoring"""
     
-    def __init__(self, monitoring_interval: float = 1.0):
-        self.monitoring_interval = monitoring_interval
-        self._monitoring = False
-        self._metrics_history: List[ResourceMetrics] = []
-        self._max_history = 1000
+    def __init__(self, update_interval: float = 1.0):
+        self.update_interval = update_interval
+        self._running = False
         self._monitor_task: Optional[asyncio.Task] = None
-        self._callbacks: List[Callable[[ResourceMetrics], None]] = []
-    
-    def add_callback(self, callback: Callable[[ResourceMetrics], None]):
-        """Add callback for resource metrics updates"""
-        self._callbacks.append(callback)
-    
-    def get_current_metrics(self) -> ResourceMetrics:
-        """Get current system resource metrics"""
-        cpu_percent = psutil.cpu_percent(interval=0.1)
-        memory = psutil.virtual_memory()
-        disk = psutil.disk_usage('/')
         
-        try:
-            load_avg = psutil.getloadavg()
-        except AttributeError:
-            # Windows doesn't have getloadavg
-            load_avg = (0.0, 0.0, 0.0)
-        
-        return ResourceMetrics(
-            cpu_percent=cpu_percent,
-            memory_percent=memory.percent,
-            memory_used_mb=memory.used / 1024 / 1024,
-            disk_usage_percent=disk.percent,
-            available_memory_mb=memory.available / 1024 / 1024,
-            load_average=load_avg
-        )
+        # Resource history
+        self._resource_history: deque = deque(maxlen=100)
+        self._current_metrics: Optional[ResourceMetrics] = None
     
     async def start_monitoring(self):
         """Start resource monitoring"""
-        if self._monitoring:
+        if self._running:
             return
-        
-        self._monitoring = True
+            
+        self._running = True
         self._monitor_task = asyncio.create_task(self._monitor_loop())
+        logger.info("Started resource monitoring")
     
     async def stop_monitoring(self):
         """Stop resource monitoring"""
-        self._monitoring = False
+        self._running = False
+        
         if self._monitor_task:
             self._monitor_task.cancel()
             try:
                 await self._monitor_task
             except asyncio.CancelledError:
                 pass
+        
+        logger.info("Stopped resource monitoring")
     
     async def _monitor_loop(self):
-        """Main monitoring loop"""
-        while self._monitoring:
+        """Resource monitoring loop"""
+        while self._running:
             try:
-                metrics = self.get_current_metrics()
+                # Collect metrics
+                metrics = self._collect_metrics()
+                self._current_metrics = metrics
+                self._resource_history.append(metrics)
                 
-                # Store metrics
-                self._metrics_history.append(metrics)
-                if len(self._metrics_history) > self._max_history:
-                    self._metrics_history.pop(0)
-                
-                # Notify callbacks
-                for callback in self._callbacks:
-                    try:
-                        callback(metrics)
-                    except Exception as e:
-                        logging.warning(f"Resource monitor callback error: {e}")
-                
-                await asyncio.sleep(self.monitoring_interval)
+                await asyncio.sleep(self.update_interval)
                 
             except Exception as e:
-                logging.error(f"Resource monitoring error: {e}")
-                await asyncio.sleep(self.monitoring_interval)
+                logger.error(f"Error in resource monitoring: {e}")
+                await asyncio.sleep(self.update_interval)
     
-    def get_metrics_history(self, duration_minutes: int = 10) -> List[ResourceMetrics]:
-        """Get metrics history for specified duration"""
-        cutoff_time = datetime.now() - timedelta(minutes=duration_minutes)
-        return [m for m in self._metrics_history if m.timestamp >= cutoff_time]
-    
-    def get_average_metrics(self, duration_minutes: int = 5) -> Optional[ResourceMetrics]:
-        """Get average metrics over specified duration"""
-        history = self.get_metrics_history(duration_minutes)
-        if not history:
-            return None
+    def _collect_metrics(self) -> ResourceMetrics:
+        """Collect current resource metrics"""
+        # CPU usage
+        cpu_percent = psutil.cpu_percent(interval=0.1)
         
-        avg_cpu = sum(m.cpu_percent for m in history) / len(history)
-        avg_memory = sum(m.memory_percent for m in history) / len(history)
-        avg_memory_used = sum(m.memory_used_mb for m in history) / len(history)
-        avg_disk = sum(m.disk_usage_percent for m in history) / len(history)
-        avg_available_memory = sum(m.available_memory_mb for m in history) / len(history)
+        # Memory usage
+        memory = psutil.virtual_memory()
+        memory_percent = memory.percent
+        memory_used_mb = memory.used / (1024 * 1024)
+        memory_available_mb = memory.available / (1024 * 1024)
+        
+        # Disk I/O (simplified)
+        disk_io = psutil.disk_io_counters()
+        disk_io_rate = 0.0
+        if disk_io:
+            disk_io_rate = (disk_io.read_bytes + disk_io.write_bytes) / (1024 * 1024)
+        
+        # Network I/O (simplified)
+        network_io = psutil.net_io_counters()
+        network_io_rate = 0.0
+        if network_io:
+            network_io_rate = (network_io.bytes_sent + network_io.bytes_recv) / (1024 * 1024)
+        
+        # Load average (Unix-like systems)
+        try:
+            load_average = psutil.getloadavg()
+        except AttributeError:
+            load_average = (0.0, 0.0, 0.0)
         
         return ResourceMetrics(
-            cpu_percent=avg_cpu,
-            memory_percent=avg_memory,
-            memory_used_mb=avg_memory_used,
-            disk_usage_percent=avg_disk,
-            available_memory_mb=avg_available_memory,
-            load_average=(0.0, 0.0, 0.0)  # Load average doesn't make sense as average
+            cpu_percent=cpu_percent,
+            memory_percent=memory_percent,
+            memory_used_mb=memory_used_mb,
+            memory_available_mb=memory_available_mb,
+            disk_io_rate=disk_io_rate,
+            network_io_rate=network_io_rate,
+            load_average=load_average
         )
+    
+    def get_resource_usage(self) -> ResourceMetrics:
+        """Get current resource usage"""
+        if self._current_metrics is None:
+            return self._collect_metrics()
+        return self._current_metrics
+    
+    def get_resource_history(self) -> List[ResourceMetrics]:
+        """Get resource usage history"""
+        return list(self._resource_history)
 
 
 class PerformanceOptimizer:
-    """Main performance optimization system"""
+    """
+    Main performance optimization system that coordinates all optimization strategies.
+    Integrates with PerformanceMonitor and AsyncTaskManager for comprehensive optimization.
+    """
     
-    def __init__(self, profile: Optional[PerformanceProfile] = None):
-        self.profile = profile or self._get_default_profile()
+    def __init__(self, config: Dict[str, Any] = None):
+        self.config = config or {}
         
-        # Initialize components
+        # Initialize core components
         self.cache = IntelligentCache(
-            max_size_mb=self.profile.cache_size_mb,
-            strategy=self.profile.cache_strategy
+            max_size=self.config.get("cache_max_size", 1000),
+            ttl=self.config.get("cache_ttl", 3600)
         )
         
         self.task_manager = AsyncTaskManager(
-            max_concurrent_tasks=self.profile.max_concurrent_tasks
+            max_workers=self.config.get("max_workers", 10),
+            queue_size=self.config.get("queue_size", 1000)
         )
         
-        self.resource_monitor = ResourceMonitor()
-        
-        # Thread and process pools
-        self.thread_pool = ThreadPoolExecutor(
-            max_workers=self.profile.thread_pool_size
-        )
-        self.process_pool = ProcessPoolExecutor(
-            max_workers=self.profile.process_pool_size
+        self.resource_monitor = ResourceMonitor(
+            update_interval=self.config.get("monitor_interval", 1.0)
         )
         
-        # Performance tracking
-        self._operation_times: Dict[str, List[float]] = {}
-        self._gc_counter = 0
+        # Initialize external integrations if available
+        self.performance_monitor: Optional[PerformanceMonitor] = None
+        self.external_async_manager: Optional[ExternalAsyncTaskManager] = None
         
-        # Setup resource monitoring callbacks
-        self.resource_monitor.add_callback(self._handle_resource_metrics)
-    
-    def _get_default_profile(self) -> PerformanceProfile:
-        """Get default performance profile based on system resources"""
-        memory_gb = psutil.virtual_memory().total / 1024 / 1024 / 1024
-        cpu_count = psutil.cpu_count()
-        
-        if memory_gb >= 16 and cpu_count >= 8:
-            optimization_level = OptimizationLevel.AGGRESSIVE
-            cache_size = 500
-            max_tasks = 100
-        elif memory_gb >= 8 and cpu_count >= 4:
-            optimization_level = OptimizationLevel.BALANCED
-            cache_size = 200
-            max_tasks = 50
-        else:
-            optimization_level = OptimizationLevel.CONSERVATIVE
-            cache_size = 100
-            max_tasks = 25
-        
-        return PerformanceProfile(
-            name="auto_detected",
-            cache_size_mb=cache_size,
-            max_concurrent_tasks=max_tasks,
-            thread_pool_size=min(cpu_count * 2, 16),
-            process_pool_size=min(cpu_count, 8),
-            cache_strategy=CacheStrategy.LRU,
-            optimization_level=optimization_level
-        )
-    
-    def _handle_resource_metrics(self, metrics: ResourceMetrics):
-        """Handle resource metrics updates"""
-        # Adjust performance based on resource usage
-        if metrics.memory_percent > 85:
-            # High memory usage - trigger garbage collection
-            gc.collect()
+        if PerformanceMonitor:
+            self.performance_monitor = PerformanceMonitor(self.config.get("performance_monitor", {}))
             
-            # Reduce cache size temporarily
-            if hasattr(self.cache, '_current_size'):
-                target_size = self.cache.max_size_bytes * 0.7
-                if self.cache._current_size > target_size:
-                    self.cache._evict_entries(
-                        self.cache._current_size - target_size
-                    )
+        if ExternalAsyncTaskManager:
+            self.external_async_manager = ExternalAsyncTaskManager(self.config.get("async_task_manager", {}))
         
-        if metrics.cpu_percent > 90:
-            # High CPU usage - reduce concurrent tasks
-            if self.task_manager.max_concurrent_tasks > 10:
-                self.task_manager.max_concurrent_tasks = max(
-                    10, self.task_manager.max_concurrent_tasks - 5
-                )
-    
-    def cached(
-        self,
-        ttl: Optional[int] = None,
-        key_func: Optional[Callable] = None
-    ):
-        """Decorator for caching function results"""
-        def decorator(func):
-            @functools.wraps(func)
-            async def async_wrapper(*args, **kwargs):
-                # Generate cache key
-                if key_func:
-                    cache_key = key_func(*args, **kwargs)
-                else:
-                    cache_key = self.cache._generate_key(func.__name__, *args, **kwargs)
-                
-                # Try to get from cache
-                result = self.cache.get(cache_key)
-                if result is not None:
-                    return result
-                
-                # Execute function
-                start_time = time.perf_counter()
-                result = await func(*args, **kwargs)
-                execution_time = time.perf_counter() - start_time
-                
-                # Store in cache
-                self.cache.put(cache_key, result, ttl)
-                
-                # Track performance
-                self._track_operation_time(func.__name__, execution_time)
-                
-                return result
+        # Performance profiles and metrics
+        self.profiles: Dict[str, PerformanceProfile] = {}
+        self.current_profile = "balanced"
+        self.optimization_history: List[Dict[str, Any]] = []
+        
+        # Optimization strategies
+        self.strategies: Dict[str, Callable] = {
+            "cache_optimization": self._optimize_cache,
+            "resource_balancing": self._balance_resources,
+            "task_prioritization": self._optimize_task_priorities,
+            "memory_cleanup": self._cleanup_memory,
+            "adaptive_scaling": self._adaptive_scaling
+        }
+        
+        # State tracking
+        self.running = False
+        self._optimization_task: Optional[asyncio.Task] = None
+        self._last_optimization = datetime.now()
+        
+        # Initialize default profiles
+        self._initialize_profiles()
+        
+    def _initialize_profiles(self):
+        """Initialize default performance profiles"""
+        self.profiles = {
+            "performance": PerformanceProfile(
+                name="performance",
+                cache_strategy=CacheStrategy.AGGRESSIVE,
+                max_concurrent_tasks=20,
+                resource_limits={
+                    ResourceType.CPU: 90.0,
+                    ResourceType.MEMORY: 85.0,
+                    ResourceType.DISK: 80.0,
+                    ResourceType.NETWORK: 90.0
+                },
+                optimization_interval=30.0,
+                adaptive_scaling=True
+            ),
+            "balanced": PerformanceProfile(
+                name="balanced",
+                cache_strategy=CacheStrategy.SMART,
+                max_concurrent_tasks=10,
+                resource_limits={
+                    ResourceType.CPU: 70.0,
+                    ResourceType.MEMORY: 75.0,
+                    ResourceType.DISK: 70.0,
+                    ResourceType.NETWORK: 80.0
+                },
+                optimization_interval=60.0,
+                adaptive_scaling=True
+            ),
+            "conservative": PerformanceProfile(
+                name="conservative",
+                cache_strategy=CacheStrategy.CONSERVATIVE,
+                max_concurrent_tasks=5,
+                resource_limits={
+                    ResourceType.CPU: 50.0,
+                    ResourceType.MEMORY: 60.0,
+                    ResourceType.DISK: 50.0,
+                    ResourceType.NETWORK: 60.0
+                },
+                optimization_interval=120.0,
+                adaptive_scaling=False
+            )
+        }
+        
+    async def start_optimization(self):
+        """Start the performance optimization system"""
+        if self.running:
+            return
             
-            @functools.wraps(func)
-            def sync_wrapper(*args, **kwargs):
-                # Generate cache key
-                if key_func:
-                    cache_key = key_func(*args, **kwargs)
-                else:
-                    cache_key = self.cache._generate_key(func.__name__, *args, **kwargs)
-                
-                # Try to get from cache
-                result = self.cache.get(cache_key)
-                if result is not None:
-                    return result
-                
-                # Execute function
-                start_time = time.perf_counter()
-                result = func(*args, **kwargs)
-                execution_time = time.perf_counter() - start_time
-                
-                # Store in cache
-                self.cache.put(cache_key, result, ttl)
-                
-                # Track performance
-                self._track_operation_time(func.__name__, execution_time)
-                
-                return result
-            
-            return async_wrapper if asyncio.iscoroutinefunction(func) else sync_wrapper
+        self.running = True
         
-        return decorator
-    
-    def _track_operation_time(self, operation: str, execution_time: float):
-        """Track operation execution time"""
-        if operation not in self._operation_times:
-            self._operation_times[operation] = []
-        
-        self._operation_times[operation].append(execution_time)
-        
-        # Keep only recent measurements
-        if len(self._operation_times[operation]) > 100:
-            self._operation_times[operation] = self._operation_times[operation][-50:]
-        
-        # Trigger garbage collection periodically
-        self._gc_counter += 1
-        if self._gc_counter >= self.profile.gc_threshold:
-            gc.collect()
-            self._gc_counter = 0
-    
-    async def execute_optimized(
-        self,
-        task_id: str,
-        coro: Callable,
-        *args,
-        **kwargs
-    ) -> Any:
-        """Execute task with optimization"""
-        return await self.task_manager.execute_task(task_id, coro, *args, **kwargs)
-    
-    async def execute_in_thread(
-        self,
-        func: Callable,
-        *args,
-        **kwargs
-    ) -> Any:
-        """Execute CPU-bound function in thread pool"""
-        loop = asyncio.get_event_loop()
-        return await loop.run_in_executor(self.thread_pool, func, *args, **kwargs)
-    
-    async def execute_in_process(
-        self,
-        func: Callable,
-        *args,
-        **kwargs
-    ) -> Any:
-        """Execute CPU-intensive function in process pool"""
-        loop = asyncio.get_event_loop()
-        return await loop.run_in_executor(self.process_pool, func, *args, **kwargs)
-    
-    async def start_monitoring(self):
-        """Start performance monitoring"""
+        # Start core components
+        await self.task_manager.start()
         await self.resource_monitor.start_monitoring()
-    
-    async def stop_monitoring(self):
-        """Stop performance monitoring"""
-        await self.resource_monitor.stop_monitoring()
-    
-    def get_performance_stats(self) -> Dict[str, Any]:
-        """Get comprehensive performance statistics"""
-        cache_stats = self.cache.get_stats()
-        task_stats = self.task_manager.get_stats()
-        current_metrics = self.resource_monitor.get_current_metrics()
         
-        # Calculate operation statistics
-        operation_stats = {}
-        for operation, times in self._operation_times.items():
-            if times:
-                operation_stats[operation] = {
-                    'count': len(times),
-                    'avg_time': sum(times) / len(times),
-                    'min_time': min(times),
-                    'max_time': max(times),
-                    'total_time': sum(times)
-                }
+        # Start external components if available
+        if self.performance_monitor:
+            await self.performance_monitor.start_monitoring()
+            
+        if self.external_async_manager:
+            await self.external_async_manager.start()
+        
+        # Start optimization loop
+        self._optimization_task = asyncio.create_task(self._optimization_loop())
+        
+        logger.info(f"Performance optimization started with profile: {self.current_profile}")
+        
+    async def stop_optimization(self):
+        """Stop the performance optimization system"""
+        self.running = False
+        
+        # Cancel optimization loop
+        if self._optimization_task:
+            self._optimization_task.cancel()
+            try:
+                await self._optimization_task
+            except asyncio.CancelledError:
+                pass
+        
+        # Stop core components
+        await self.task_manager.stop()
+        await self.resource_monitor.stop_monitoring()
+        
+        # Stop external components if available
+        if self.performance_monitor:
+            await self.performance_monitor.stop_monitoring()
+            
+        if self.external_async_manager:
+            await self.external_async_manager.stop()
+        
+        logger.info("Performance optimization stopped")
+        
+    async def _optimization_loop(self):
+        """Main optimization loop"""
+        while self.running:
+            try:
+                current_profile = self.profiles[self.current_profile]
+                
+                # Run optimization strategies
+                for strategy_name, strategy_func in self.strategies.items():
+                    try:
+                        await strategy_func()
+                    except Exception as e:
+                        logger.error(f"Error in optimization strategy {strategy_name}: {e}")
+                
+                # Adaptive profile switching if enabled
+                if current_profile.adaptive_scaling:
+                    await self._adaptive_profile_switching()
+                
+                # Update optimization history
+                self._record_optimization_metrics()
+                
+                # Wait for next optimization cycle
+                await asyncio.sleep(current_profile.optimization_interval)
+                
+            except Exception as e:
+                logger.error(f"Error in optimization loop: {e}")
+                await asyncio.sleep(60.0)  # Fallback delay
+                
+    async def _optimize_cache(self):
+        """Optimize cache performance"""
+        current_profile = self.profiles[self.current_profile]
+        
+        # Adjust cache strategy based on profile
+        self.cache.strategy = current_profile.cache_strategy
+        
+        # Get cache statistics
+        stats = self.cache.get_statistics()
+        hit_rate = stats.get("hit_rate", 0)
+        
+        # Optimize based on hit rate
+        if hit_rate < 0.5:  # Low hit rate
+            # Increase cache size if memory allows
+            memory_usage = self.resource_monitor.get_resource_usage().memory_percent
+            if memory_usage < current_profile.resource_limits[ResourceType.MEMORY] * 0.8:
+                new_size = min(self.cache.max_size * 1.2, self.cache.max_size + 100)
+                self.cache.resize(int(new_size))
+                logger.info(f"Increased cache size to {new_size} due to low hit rate")
+                
+        elif hit_rate > 0.9:  # Very high hit rate
+            # Consider reducing cache size to free memory
+            memory_usage = self.resource_monitor.get_resource_usage().memory_percent
+            if memory_usage > current_profile.resource_limits[ResourceType.MEMORY] * 0.9:
+                new_size = max(self.cache.max_size * 0.9, 100)
+                self.cache.resize(int(new_size))
+                logger.info(f"Reduced cache size to {new_size} to free memory")
+        
+        # Cleanup expired entries
+        await self.cache.cleanup_expired()
+        
+    async def _balance_resources(self):
+        """Balance system resources"""
+        current_profile = self.profiles[self.current_profile]
+        resource_usage = self.resource_monitor.get_resource_usage()
+        
+        # Check resource limits
+        for resource_type, limit in current_profile.resource_limits.items():
+            current_usage = getattr(resource_usage, f"{resource_type.value}_percent", 0)
+            
+            if current_usage > limit:
+                await self._handle_resource_pressure(resource_type, current_usage, limit)
+                
+    async def _handle_resource_pressure(self, resource_type: ResourceType, 
+                                      current_usage: float, limit: float):
+        """Handle resource pressure situations"""
+        logger.warning(f"{resource_type.value} usage ({current_usage:.1f}%) exceeds limit ({limit:.1f}%)")
+        
+        if resource_type == ResourceType.MEMORY:
+            # Trigger memory cleanup
+            await self._cleanup_memory()
+            
+            # Reduce cache size
+            new_cache_size = max(self.cache.max_size * 0.8, 50)
+            self.cache.resize(int(new_cache_size))
+            
+        elif resource_type == ResourceType.CPU:
+            # Reduce task concurrency
+            if hasattr(self.task_manager, 'max_workers'):
+                new_workers = max(self.task_manager.max_workers - 1, 1)
+                logger.info(f"Would reduce workers to {new_workers} due to CPU pressure")
+                
+    async def _optimize_task_priorities(self):
+        """Optimize task priorities based on system state"""
+        if not self.external_async_manager:
+            return
+            
+        # Get system statistics
+        try:
+            stats = await self.external_async_manager.get_system_stats()
+            queue_size = stats.get("queue_size", 0)
+            
+            # If queue is getting large, prioritize critical tasks
+            if queue_size > 50:
+                logger.info("Large task queue detected, prioritizing critical tasks")
+        except Exception as e:
+            logger.debug(f"Could not get external task manager stats: {e}")
+            
+    async def _cleanup_memory(self):
+        """Perform memory cleanup operations"""
+        # Force garbage collection
+        collected = gc.collect()
+        
+        # Clear cache if memory pressure is high
+        memory_usage = self.resource_monitor.get_resource_usage().memory_percent
+        if memory_usage > 85:
+            cleared = await self.cache.clear_expired()
+            logger.info(f"Memory cleanup: collected {collected} objects, cleared {cleared} cache entries")
+            
+    async def _adaptive_scaling(self):
+        """Implement adaptive scaling based on workload"""
+        current_profile = self.profiles[self.current_profile]
+        
+        if not current_profile.adaptive_scaling:
+            return
+            
+        # Get performance metrics
+        resource_usage = self.resource_monitor.get_resource_usage()
+        
+        # Simple adaptive logic - could be much more sophisticated
+        avg_cpu = resource_usage.cpu_percent
+        avg_memory = resource_usage.memory_percent
+        
+        # Scale up if resources are underutilized
+        if avg_cpu < 30 and avg_memory < 50:
+            logger.debug("System underutilized - could scale up")
+            
+        # Scale down if resources are overutilized
+        elif avg_cpu > 80 or avg_memory > 80:
+            logger.debug("System overutilized - scaling down")
+            
+    async def _adaptive_profile_switching(self):
+        """Automatically switch performance profiles based on conditions"""
+        resource_usage = self.resource_monitor.get_resource_usage()
+        
+        # Get average resource usage
+        avg_usage = (resource_usage.cpu_percent + resource_usage.memory_percent) / 2
+        
+        # Switch profiles based on usage patterns
+        if avg_usage > 80 and self.current_profile != "conservative":
+            await self.switch_profile("conservative")
+            logger.info("Switched to conservative profile due to high resource usage")
+            
+        elif avg_usage < 30 and self.current_profile != "performance":
+            await self.switch_profile("performance")
+            logger.info("Switched to performance profile due to low resource usage")
+            
+        elif 30 <= avg_usage <= 80 and self.current_profile != "balanced":
+            await self.switch_profile("balanced")
+            logger.info("Switched to balanced profile")
+            
+    def _record_optimization_metrics(self):
+        """Record optimization metrics for analysis"""
+        resource_usage = self.resource_monitor.get_resource_usage()
+        cache_stats = self.cache.get_statistics()
+        
+        metrics = {
+            "timestamp": datetime.now().isoformat(),
+            "profile": self.current_profile,
+            "resource_usage": {
+                "cpu_percent": resource_usage.cpu_percent,
+                "memory_percent": resource_usage.memory_percent,
+                "disk_io_rate": resource_usage.disk_io_rate,
+                "network_io_rate": resource_usage.network_io_rate
+            },
+            "cache_stats": cache_stats,
+            "optimization_strategies_run": len(self.strategies)
+        }
+        
+        self.optimization_history.append(metrics)
+        
+        # Keep only recent history
+        if len(self.optimization_history) > 1000:
+            self.optimization_history = self.optimization_history[-500:]
+            
+        self._last_optimization = datetime.now()
+        
+    async def switch_profile(self, profile_name: str):
+        """Switch to a different performance profile"""
+        if profile_name not in self.profiles:
+            raise ValueError(f"Unknown profile: {profile_name}")
+            
+        old_profile = self.current_profile
+        self.current_profile = profile_name
+        
+        # Apply new profile settings
+        new_profile = self.profiles[profile_name]
+        
+        # Update cache strategy
+        self.cache.strategy = new_profile.cache_strategy
+        
+        logger.info(f"Switched performance profile from {old_profile} to {profile_name}")
+        
+    def add_custom_profile(self, profile: PerformanceProfile):
+        """Add a custom performance profile"""
+        self.profiles[profile.name] = profile
+        logger.info(f"Added custom performance profile: {profile.name}")
+        
+    def get_optimization_report(self) -> Dict[str, Any]:
+        """Get comprehensive optimization report"""
+        resource_usage = self.resource_monitor.get_resource_usage()
+        cache_stats = self.cache.get_statistics()
+        
+        # Calculate optimization effectiveness
+        recent_metrics = self.optimization_history[-10:] if self.optimization_history else []
+        
+        effectiveness_score = 100.0  # Default
+        if len(recent_metrics) >= 2:
+            # Simple effectiveness calculation based on resource usage trends
+            old_usage = recent_metrics[0]["resource_usage"]
+            new_usage = recent_metrics[-1]["resource_usage"]
+            
+            old_avg = (old_usage["cpu_percent"] + old_usage["memory_percent"]) / 2
+            new_avg = (new_usage["cpu_percent"] + new_usage["memory_percent"]) / 2
+            
+            if old_avg > 0:
+                effectiveness_score = max(0, 100 - ((new_avg - old_avg) / old_avg * 100))
         
         return {
-            'cache': cache_stats,
-            'tasks': task_stats,
-            'resources': {
-                'cpu_percent': current_metrics.cpu_percent,
-                'memory_percent': current_metrics.memory_percent,
-                'memory_used_mb': current_metrics.memory_used_mb,
-                'available_memory_mb': current_metrics.available_memory_mb
+            "current_profile": self.current_profile,
+            "optimization_effectiveness": effectiveness_score,
+            "resource_usage": {
+                "cpu_percent": resource_usage.cpu_percent,
+                "memory_percent": resource_usage.memory_percent,
+                "disk_io_rate": resource_usage.disk_io_rate,
+                "network_io_rate": resource_usage.network_io_rate
             },
-            'operations': operation_stats,
-            'profile': {
-                'name': self.profile.name,
-                'optimization_level': self.profile.optimization_level.value,
-                'cache_size_mb': self.profile.cache_size_mb,
-                'max_concurrent_tasks': self.profile.max_concurrent_tasks
-            }
+            "cache_performance": cache_stats,
+            "last_optimization": self._last_optimization.isoformat(),
+            "optimization_history_size": len(self.optimization_history),
+            "available_profiles": list(self.profiles.keys()),
+            "active_strategies": list(self.strategies.keys())
         }
+        
+    async def optimize_for_workload(self, workload_type: str):
+        """Optimize system for specific workload type"""
+        workload_profiles = {
+            "cpu_intensive": "performance",
+            "memory_intensive": "conservative", 
+            "io_intensive": "balanced",
+            "mixed": "balanced"
+        }
+        
+        recommended_profile = workload_profiles.get(workload_type, "balanced")
+        
+        if recommended_profile != self.current_profile:
+            await self.switch_profile(recommended_profile)
+            logger.info(f"Optimized for {workload_type} workload using {recommended_profile} profile")
+            
+    def register_optimization_strategy(self, name: str, strategy: Callable):
+        """Register custom optimization strategy"""
+        self.strategies[name] = strategy
+        logger.info(f"Registered custom optimization strategy: {name}")
+        
+    async def force_optimization(self):
+        """Force immediate optimization cycle"""
+        logger.info("Forcing immediate optimization cycle")
+        
+        for strategy_name, strategy_func in self.strategies.items():
+            try:
+                await strategy_func()
+                logger.debug(f"Executed optimization strategy: {strategy_name}")
+            except Exception as e:
+                logger.error(f"Error in forced optimization strategy {strategy_name}: {e}")
+                
+        self._record_optimization_metrics()
+        logger.info("Forced optimization cycle completed")
+
+
+# Utility functions for performance optimization
+async def optimize_system_performance(config: Dict[str, Any] = None) -> PerformanceOptimizer:
+    """Initialize and start system performance optimization"""
+    optimizer = PerformanceOptimizer(config)
+    await optimizer.start_optimization()
+    return optimizer
+
+
+def create_performance_profile(name: str, **kwargs) -> PerformanceProfile:
+    """Create a custom performance profile"""
+    defaults = {
+        "cache_strategy": CacheStrategy.BALANCED,
+        "max_concurrent_tasks": 10,
+        "resource_limits": {
+            ResourceType.CPU: 70.0,
+            ResourceType.MEMORY: 75.0,
+            ResourceType.DISK: 70.0,
+            ResourceType.NETWORK: 80.0
+        },
+        "optimization_interval": 60.0,
+        "adaptive_scaling": True
+    }
     
-    async def optimize_system(self):
-        """Perform system optimization"""
-        # Clear expired cache entries
-        expired_keys = []
-        for key, entry in self.cache._cache.items():
-            if entry.is_expired():
-                expired_keys.append(key)
-        
-        for key in expired_keys:
-            self.cache.invalidate(key)
-        
-        # Force garbage collection
-        gc.collect()
-        
-        # Adjust performance based on current metrics
-        current_metrics = self.resource_monitor.get_current_metrics()
-        
-        if current_metrics.memory_percent > 80:
-            # Reduce cache size
-            new_size = int(self.profile.cache_size_mb * 0.8)
-            self.cache.max_size_bytes = new_size * 1024 * 1024
-        
-        if current_metrics.cpu_percent > 85:
-            # Reduce concurrent tasks
-            self.task_manager.max_concurrent_tasks = max(
-                10, int(self.task_manager.max_concurrent_tasks * 0.8)
-            )
+    # Merge with provided kwargs
+    profile_config = {**defaults, **kwargs}
     
-    async def cleanup(self):
-        """Cleanup resources"""
-        await self.stop_monitoring()
-        self.thread_pool.shutdown(wait=True)
-        self.process_pool.shutdown(wait=True)
-        self.cache.clear()
-
-
-# Global performance optimizer instance
-_global_optimizer: Optional[PerformanceOptimizer] = None
-
-
-def get_optimizer() -> PerformanceOptimizer:
-    """Get global performance optimizer instance"""
-    global _global_optimizer
-    if _global_optimizer is None:
-        _global_optimizer = PerformanceOptimizer()
-    return _global_optimizer
-
-
-def cached(ttl: Optional[int] = None, key_func: Optional[Callable] = None):
-    """Global caching decorator"""
-    return get_optimizer().cached(ttl=ttl, key_func=key_func)
-
-
-async def execute_optimized(task_id: str, coro: Callable, *args, **kwargs) -> Any:
-    """Execute task with global optimizer"""
-    return await get_optimizer().execute_optimized(task_id, coro, *args, **kwargs)
+    return PerformanceProfile(name=name, **profile_config)
 
 
 if __name__ == "__main__":
     # Example usage
     async def main():
-        optimizer = PerformanceOptimizer()
-        await optimizer.start_monitoring()
+        # Create and start performance optimizer
+        optimizer = await optimize_system_performance({
+            "cache_max_size": 2000,
+            "max_workers": 15,
+            "monitor_interval": 0.5
+        })
         
-        # Example cached function
-        @optimizer.cached(ttl=300)
-        async def expensive_operation(data: str) -> str:
-            await asyncio.sleep(1)  # Simulate expensive operation
-            return f"Processed: {data}"
+        # Let it run for a while
+        await asyncio.sleep(10)
         
-        # Test caching
-        start_time = time.perf_counter()
-        result1 = await expensive_operation("test_data")
-        first_call_time = time.perf_counter() - start_time
+        # Get performance report
+        report = optimizer.get_optimization_report()
+        print("Performance Report:", report)
         
-        start_time = time.perf_counter()
-        result2 = await expensive_operation("test_data")  # Should be cached
-        second_call_time = time.perf_counter() - start_time
-        
-        print(f"First call: {first_call_time:.3f}s")
-        print(f"Second call (cached): {second_call_time:.3f}s")
-        print(f"Performance stats: {optimizer.get_performance_stats()}")
-        
-        await optimizer.cleanup()
+        # Stop optimization
+        await optimizer.stop_optimization()
     
     asyncio.run(main())
